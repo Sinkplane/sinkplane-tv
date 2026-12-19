@@ -28,12 +28,12 @@ const styles = StyleSheet.create({
 });
 
 export default function SignIn(): ReactElement {
-  const { attachFlow, attachExpiryRestart, ...signIn } = useDeviceSignIn();
+  const { attachFlow, attachExpiryRestart, attachCompanionCode, ...signIn } = useDeviceSignIn();
 
   return (
     <ImageBackground source={bg} style={styles.container} resizeMode="cover">
       <View ref={attachFlow} style={styles.container}>
-        <View style={styles.contentContainer}>
+        <View ref={attachCompanionCode} style={styles.contentContainer}>
           <DeviceCodePanel signIn={signIn} attachExpiryRestart={attachExpiryRestart} />
           <View style={styles.divider} />
           <SignInInstructions signIn={signIn} />

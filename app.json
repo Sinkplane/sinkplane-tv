@@ -63,7 +63,9 @@
       },
       "bundleIdentifier": "com.sinkplane.sinkplanetv",
       "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "NSLocalNetworkUsageDescription": "Sinkplane uses your local network so the Sinkplane app on your phone can find this TV, sign it in and play videos on it.",
+        "NSBonjourServices": ["_sinkplane._tcp"]
       }
     },
     "web": {

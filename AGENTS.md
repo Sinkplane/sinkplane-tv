@@ -44,7 +44,7 @@ Layers, top to bottom (`make arch` enforces it): `app` → `layouts` → `compon
 
 - `app/`: Expo Router routes (typed routes). Only routes default-export. `(tabs)/` = Home, History, Live; `video/[id].tsx` = player; `sign-in.tsx` = OIDC device flow.
 - `layouts/`: `TabLayout.tsx` (native tabs on tvOS; `TabLayout.web.tsx` is the JS tab bar used on Android TV and web).
-- `components/`: `ThemedText`/`ThemedView`/`ThemedButton`/`ThemedModal` for light/dark, `videos/` for lists, cards and the player.
+- `components/`: `ThemedText`/`ThemedView`/`ThemedButton`/`ThemedModal` for light/dark, `videos/` for lists, cards and the player, `companion/` for the phone companion (see "TV specifics").
 - `hooks/`: `useScale` (`width / 1000` on TV) and `useTextStyles`. Size everything with them, using the tokens in `constants/layout.ts` (`SPACE.md * scale`).
 - `constants/`, `types/`: pure values, helpers and typings.
 - `store/`: Play listing images and the icon generator (`store/logo/make-tv-icons.py` renders `assets/images/icon.png`, `android-icon-*` and `assets/tv_icons/*` from the mobile repo's logo SVGs).
@@ -55,14 +55,15 @@ Layers, top to bottom (`make arch` enforces it): `app` → `layouts` → `compon
 - `EXPO_TV=1` switches Metro to TV mode and resolves `.ios.tv.tsx`, `.android.tv.tsx`, `.tv.tsx` before the standard extensions (`metro.config.js`).
 - Navigation is focus-driven: every interactive element is a focusable `Pressable` with a visible focus state; trap focus in modals.
 - Auth is Floatplane's OIDC device flow on `auth.floatplane.com` (client `hydravion`): QR code / device code on the TV, approval at `floatplane.com/link`, tokens in `expo-secure-store` with automatic refresh. TV platforms cannot render the Turnstile WebView.
+- Phone companion: while the app is in the foreground, `CompanionServer` (root layout, `hooks/companion-server.ts`) runs a TCP server on port 52817 (any free port if that's taken) and advertises it over Bonjour/NSD as `_sinkplane._tcp`, TXT `{ v, id }` (`id`: a per-install UUID in secure store, `hooks/companion-identity.ts`; name: `Device.deviceName`). Sinkplane Mobile on the same Wi-Fi asks for `status` (name, signed in, and while signed out the code on screen, which the phone opens on Floatplane's device page) and sends `play` (`postId`; `CompanionPlayHandler` in the tabs layout opens `/video/[id]`, replacing an open video page). A signed-in TV takes `play` from any device on the network, like a Chromecast; no credentials cross the network. One JSON line each way per connection (`hooks/companion-connection.ts`), a fixed 5 s deadline per connection, at most 8 at once, all closed when the app leaves the foreground. Android keeps the Wi-Fi permissions blocked (publishing needs no multicast lock); iOS/tvOS need `NSLocalNetworkUsageDescription` and `NSBonjourServices` in `app.json`.
 
 ## `@sinkplane/shared`
 
-API client, OIDC device flow, token refresh, `SessionProvider`/`useSession`, content query hooks, theme and colors, and all Floatplane types. Import from the barrel (`import { useSession } from '@sinkplane/shared'`); `Channel`/`Creator` come from `@sinkplane/shared/types/creator-list.interface`.
+API client, OIDC device flow, token refresh, `SessionProvider`/`useSession`, content query hooks, theme and colors, all Floatplane types, and the TV ↔ phone companion protocol (`companion/protocol`, 0.2.0+). Import from the barrel (`import { useSession } from '@sinkplane/shared'`); `Channel`/`Creator` come from `@sinkplane/shared/types/creator-list.interface`.
 
 - Installed from GitHub Packages (`.npmrc`); locally the token comes from `~/.npmrc`, on EAS from the `GITHUB_PACKAGES_TOKEN` environment variable, which `scripts/eas-npmrc-auth.mjs` (`eas-build-pre-install`) writes to the worker's `~/.npmrc`. pnpm never expands `${...}` in repo credentials.
 - The sibling clone `../sinkplane-shared` is the development source: `pnpm run link:shared` points `node_modules/@sinkplane/shared/dist` at its build (re-run after every install), and Jest maps the package to its TypeScript sources (`jest.config.base.js`). Its `node_modules` is a symlink to this app's; never run `pnpm install` inside it.
-- The barrel still re-exports the retired TV companion server (`useTVServer`). The app never calls it, but Metro bundles the whole barrel, so `react-native-tcp-socket`, `react-native-zeroconf` and the cookie manager stay installed.
+- From 0.2.0 the barrel no longer carries the retired companion server (`useTVServer`). `react-native-tcp-socket` and `react-native-zeroconf` now run the phone companion; the cookie manager (`@preeternal/react-native-cookie-manager`) is no longer used and can be removed.
 
 ## Gotchas
 

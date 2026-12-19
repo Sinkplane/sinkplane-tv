@@ -40,6 +40,14 @@ describe('SignInInstructions', () => {
     expect(screen.queryByText('Get New Code')).not.toBeOnTheScreen();
   });
 
+  it('tells the user they can sign in from the phone app', async () => {
+    await render(<SignInInstructions signIn={signInState('polling')} />);
+
+    expect(
+      screen.getByText('Or open Sinkplane on your phone, on the same Wi-Fi network'),
+    ).toBeOnTheScreen();
+  });
+
   it('offers a new code while polling', async () => {
     const signIn = signInState('polling');
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });

@@ -1,7 +1,13 @@
 import type { ReactElement } from 'react';
 
+import { CompanionPlayHandler } from '@/components/companion/CompanionPlayHandler';
 import { TabLayout as PlatformTabLayout } from '@/layouts/TabLayout';
 
 export default function TabLayout(): ReactElement {
-  return <PlatformTabLayout />;
+  return (
+    <>
+      <PlatformTabLayout />
+      <CompanionPlayHandler />
+    </>
+  );
 }

@@ -10,10 +10,29 @@ type RenderRouterResult = ReturnType<typeof renderRouter>;
 const ONE_HOUR_MS = 60 * 60 * 1000;
 const DEFAULT_UNTIL_OPTIONS = { maxFakeMs: 5000, stepMs: 50 };
 
+let renderedApp: RenderRouterResult | null = null;
+
 export async function renderApp(initialUrl = '/'): Promise<RenderRouterResult> {
   const view = renderRouter('./app', { initialUrl });
+  renderedApp = view;
   await view;
   return view;
+}
+
+const rendered = (): RenderRouterResult => {
+  if (renderedApp === null) {
+    throw new Error('Render the app before reading its routes');
+  }
+  return renderedApp;
+};
+
+export function currentPathname(): string {
+  return rendered().getPathname();
+}
+
+export function stackRouteNames(): string[] {
+  const [root] = rendered().getRouterState()?.routes ?? [];
+  return root?.state?.routes.map((route) => route.name) ?? [];
 }
 
 export interface SeedSessionOptions {

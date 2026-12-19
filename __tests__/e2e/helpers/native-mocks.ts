@@ -1,14 +1,12 @@
 import type { ReactElement, ReactNode, Ref, useImperativeHandle } from 'react';
 import type * as JsxRuntime from 'react/jsx-runtime';
 import type * as ReactNativeModule from 'react-native';
+import { mockCompanionTcpModule, mockCompanionZeroconfModule } from './mock-companion-network';
 import {
   mockAsyncStorage,
   mockCookieState,
   mockSecureStore,
   mockVideoState,
-  mockZeroconfState,
-  MockTcpServer,
-  type MockTcpSocket,
   type MockVideoProps,
 } from './native-mock-state';
 
@@ -93,41 +91,6 @@ function mockInMemorySecureStore(): object {
   };
 }
 
-function mockTcpSocketServer(): object {
-  const createServer = (handler: (socket: MockTcpSocket) => void): MockTcpServer => {
-    const server = new MockTcpServer();
-    server.connectionHandler = handler;
-    return server;
-  };
-  return mockEsModule({
-    default: { createServer, createConnection: jest.fn() },
-    createServer,
-    createConnection: jest.fn(),
-  });
-}
-
-function mockZeroconfPublisher(): object {
-  class MockZeroconf {
-    unpublishService = jest.fn();
-
-    on(): this {
-      return this;
-    }
-
-    publishService(
-      ...service: [type: string, protocol: string, domain: string, name: string, port: number]
-    ): void {
-      const [, , , name, port] = service;
-      mockZeroconfState.published.push(`${name}:${String(port)}`);
-    }
-
-    stop(): void {
-      mockZeroconfState.stopped = true;
-    }
-  }
-  return mockEsModule({ default: MockZeroconf });
-}
-
 function mockCookieManager(): object {
   const set = jest.fn((url: string, cookie: { name: string; value: string }): Promise<void> => {
     mockCookieState.cookies.set(cookie.name, { url, name: cookie.name, value: cookie.value });
@@ -204,8 +167,8 @@ function patchReanimatedMockWithLoggerConfig(): void {
 jest.mock('react-native-video', () => mockNativeVideoPlayer());
 jest.mock('@react-native-async-storage/async-storage', () => mockInMemoryAsyncStorage());
 jest.mock('expo-secure-store', () => mockInMemorySecureStore());
-jest.mock('react-native-tcp-socket', () => mockTcpSocketServer());
-jest.mock('react-native-zeroconf', () => mockZeroconfPublisher());
+jest.mock('react-native-tcp-socket', () => mockCompanionTcpModule());
+jest.mock('react-native-zeroconf', () => mockCompanionZeroconfModule());
 jest.mock('@preeternal/react-native-cookie-manager', () => mockCookieManager());
 jest.mock('expo-crypto', () => mockDeterministicCrypto());
 jest.mock('expo-device', () => ({
