@@ -46,4 +46,9 @@ export const ICON_SIZE = {
   xl: 30,
 } as const;
 
+export const OVERLAY_PADDING = {
+  horizontal: 6,
+  vertical: 3,
+} as const;
+
 export const FOCUSED_OPACITY = 0.6;

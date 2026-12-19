@@ -5,9 +5,18 @@ import { Image, Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
+import { QueueBadge } from '@/components/videos/QueueBadge';
+import { VideoActionMenu } from '@/components/videos/VideoActionMenu';
 import { formatDuration, formatLikes } from '@/components/videos/video-format';
 import { WatchProgressBar } from '@/components/videos/WatchProgressBar';
-import { BORDER_WIDTH, FONT_SIZE, ICON_SIZE, RADIUS, SPACE } from '@/constants/layout';
+import {
+  BORDER_WIDTH,
+  FONT_SIZE,
+  ICON_SIZE,
+  OVERLAY_PADDING,
+  RADIUS,
+  SPACE,
+} from '@/constants/layout';
 import { useScale } from '@/hooks/useScale';
 import { type Video } from '@sinkplane/shared';
 
@@ -18,7 +27,6 @@ interface VideoCardProps {
 
 const CARD_WIDTH = '23.5%';
 const THUMBNAIL_SIZE = { width: 16, height: 9 };
-const OVERLAY_PADDING = { horizontal: 6, vertical: 3 };
 const SHADOW = { radius: 6, focusedRadius: 8 };
 
 const staticStyles = StyleSheet.create({
@@ -97,46 +105,72 @@ function CardThumbnail({ video, progress }: VideoCardProps): ReactElement {
         duration={video.metadata.videoDuration}
         testID={`video-progress-${video.id}`}
       />
+      <QueueBadge videoId={video.id} />
       <CardOverlay video={video} />
     </View>
   );
 }
 
-export function VideoCard({ video, progress }: VideoCardProps): ReactElement {
+function CardFrame({
+  video,
+  progress,
+  isFocused,
+}: VideoCardProps & { readonly isFocused: boolean }): ReactElement {
   const styles = useVideoCardStyles();
+  return (
+    <ThemedView
+      style={[
+        staticStyles.shadow,
+        styles.shadow,
+        isFocused && [staticStyles.shadowFocused, styles.shadowFocused],
+      ]}
+    >
+      <ThemedView style={[staticStyles.card, styles.card, isFocused && staticStyles.cardFocused]}>
+        <CardThumbnail video={video} progress={progress} />
+        <ThemedView style={[staticStyles.content, styles.content]}>
+          <ThemedText type="defaultSemiBold" numberOfLines={1} style={styles.title}>
+            {video.title}
+          </ThemedText>
+        </ThemedView>
+      </ThemedView>
+    </ThemedView>
+  );
+}
+
+export function VideoCard({ video, progress }: VideoCardProps): ReactElement {
   const [isFocused, setIsFocused] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const router = useRouter();
 
   return (
-    <Pressable
-      testID={`video-card-${video.id}`}
-      onPress={() => {
-        router.push(`/video/${video.id}`);
-      }}
-      onFocus={() => {
-        setIsFocused(true);
-      }}
-      onBlur={() => {
-        setIsFocused(false);
-      }}
-      style={staticStyles.container}
-    >
-      <ThemedView
-        style={[
-          staticStyles.shadow,
-          styles.shadow,
-          isFocused && [staticStyles.shadowFocused, styles.shadowFocused],
-        ]}
+    <>
+      <Pressable
+        testID={`video-card-${video.id}`}
+        onPress={() => {
+          router.push(`/video/${video.id}`);
+        }}
+        onLongPress={() => {
+          setMenuOpen(true);
+        }}
+        onFocus={() => {
+          setIsFocused(true);
+        }}
+        onBlur={() => {
+          setIsFocused(false);
+        }}
+        style={staticStyles.container}
       >
-        <ThemedView style={[staticStyles.card, styles.card, isFocused && staticStyles.cardFocused]}>
-          <CardThumbnail video={video} progress={progress} />
-          <ThemedView style={[staticStyles.content, styles.content]}>
-            <ThemedText type="defaultSemiBold" numberOfLines={1} style={styles.title}>
-              {video.title}
-            </ThemedText>
-          </ThemedView>
-        </ThemedView>
-      </ThemedView>
-    </Pressable>
+        <CardFrame video={video} progress={progress} isFocused={isFocused} />
+      </Pressable>
+      {menuOpen && (
+        <VideoActionMenu
+          video={video}
+          visible
+          onClose={() => {
+            setMenuOpen(false);
+          }}
+        />
+      )}
+    </>
   );
 }

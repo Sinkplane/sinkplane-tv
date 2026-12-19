@@ -4,6 +4,7 @@ import { StyleSheet } from 'react-native';
 import { ThemedButton } from '@/components/ThemedButton';
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
+import { PlayQueueButton } from '@/components/videos/PlayQueueButton';
 import type { VideoView } from '@/components/videos/Videos';
 import { SPACE } from '@/constants/layout';
 import { useScale } from '@/hooks/useScale';
@@ -46,6 +47,7 @@ export function HomeToolbar({
   const styles = useHomeToolbarStyles();
   return (
     <ThemedView style={styles.titleContainer}>
+      <PlayQueueButton />
       <ThemedButton onPress={onOpenChannels} title="Change Channel" />
       <ThemedButton onPress={onToggleView} title={view === 'card' ? 'List View' : 'Card View'} />
       <ThemedButton

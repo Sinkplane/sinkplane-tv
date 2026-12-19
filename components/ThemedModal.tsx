@@ -1,15 +1,18 @@
 import type { ReactElement } from 'react';
-import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Colors } from '@sinkplane/shared';
 
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
 import { FONT_SIZE, RADIUS, SPACE } from '@/constants/layout';
-import { usePalette } from '@/hooks/usePalette';
+import { useIsDarkMode, usePalette } from '@/hooks/usePalette';
 import { useScale } from '@/hooks/useScale';
 
 const MODAL_MAX_WIDTH = 600;
 const LIST_MAX_HEIGHT = 400;
+const HEADER_TITLE_LINES = 2;
 const DIVIDER_ALPHA = '40';
+const FOCUSED_LIGHT_TEXT = '#FFFFFF';
 
 interface ThemedModalProps<T> {
   readonly visible: boolean;
@@ -59,10 +62,42 @@ function useThemedModalStyles() {
       borderBottomColor: `${palette.tint}${DIVIDER_ALPHA}`,
       paddingBottom: SPACE.md * scale,
     },
-    closeButton: { padding: SPACE.sm * scale, marginLeft: SPACE.lg * scale },
+    closeButton: {
+      padding: SPACE.sm * scale,
+      marginLeft: SPACE.lg * scale,
+      borderRadius: RADIUS.sm * scale,
+    },
     closeButtonText: { fontSize: FONT_SIZE.heading * scale },
     listView: { maxHeight: LIST_MAX_HEIGHT * scale },
   });
+}
+
+function ModalCloseButton({ onClose }: { readonly onClose: () => void }): ReactElement {
+  const isDarkMode = useIsDarkMode();
+  const palette = usePalette();
+  const styles = useThemedModalStyles();
+  const focusedText = isDarkMode ? Colors.dark.background : FOCUSED_LIGHT_TEXT;
+
+  return (
+    <Pressable
+      onPress={onClose}
+      testID="modal-close-button"
+      style={({ focused }) => [styles.closeButton, focused && { backgroundColor: palette.tint }]}
+    >
+      {({ focused }) => {
+        const color = focused ? focusedText : palette.text;
+        return (
+          <ThemedText
+            lightColor={color}
+            darkColor={color}
+            style={[staticStyles.closeButtonText, styles.closeButtonText]}
+          >
+            ✕
+          </ThemedText>
+        );
+      }}
+    </Pressable>
+  );
 }
 
 export function ThemedModal<T>({
@@ -81,20 +116,20 @@ export function ThemedModal<T>({
         <View style={styles.modalContainer}>
           <ThemedView style={[staticStyles.modalContent, styles.modalContent]}>
             <ThemedView style={[staticStyles.header, styles.header]}>
-              <ThemedText type="title" style={staticStyles.headerTitle}>
+              <ThemedText
+                type="title"
+                numberOfLines={HEADER_TITLE_LINES}
+                style={staticStyles.headerTitle}
+              >
                 {title}
               </ThemedText>
-              <Pressable onPress={onClose} style={styles.closeButton} testID="modal-close-button">
-                <ThemedText style={[staticStyles.closeButtonText, styles.closeButtonText]}>
-                  ✕
-                </ThemedText>
-              </Pressable>
+              <ModalCloseButton onClose={onClose} />
             </ThemedView>
-            <View style={styles.listView}>
+            <ScrollView style={styles.listView}>
               {data.map((item) => (
                 <View key={keyExtractor(item)}>{renderItem(item)}</View>
               ))}
-            </View>
+            </ScrollView>
           </ThemedView>
         </View>
       </View>

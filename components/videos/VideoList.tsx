@@ -5,6 +5,8 @@ import { Image, Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
+import { QueueBadge } from '@/components/videos/QueueBadge';
+import { VideoActionMenu } from '@/components/videos/VideoActionMenu';
 import { formatDuration, formatLikes, stripHtml } from '@/components/videos/video-format';
 import { WatchProgressBar } from '@/components/videos/WatchProgressBar';
 import { BORDER_WIDTH, RADIUS, SPACE } from '@/constants/layout';
@@ -135,42 +137,68 @@ function ListItemThumbnail({ video, progress }: VideoListItemProps): ReactElemen
         resizeMode="cover"
       />
       <WatchProgressBar progress={progress} duration={video.metadata.videoDuration} />
+      <QueueBadge videoId={video.id} />
+    </View>
+  );
+}
+
+function ListItemFrame({
+  video,
+  progress,
+  isFocused,
+}: VideoListItemProps & { readonly isFocused: boolean }): ReactElement {
+  const styles = useVideoListItemStyles();
+  const focusedCard = [staticStyles.cardFocused, styles.cardFocused];
+  return (
+    <View
+      style={[
+        staticStyles.shadow,
+        styles.shadow,
+        isFocused && [staticStyles.shadowFocused, styles.shadowFocused],
+      ]}
+    >
+      <View style={[staticStyles.card, styles.card, isFocused && focusedCard]}>
+        <ListItemThumbnail video={video} progress={progress} />
+        <ListItemDetails video={video} />
+      </View>
     </View>
   );
 }
 
 export function VideoListItem({ video, progress }: VideoListItemProps): ReactElement {
-  const styles = useVideoListItemStyles();
   const [isFocused, setIsFocused] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const router = useRouter();
-  const focusedCard = [staticStyles.cardFocused, styles.cardFocused];
 
   return (
-    <Pressable
-      testID={`video-list-item-${video.id}`}
-      onPress={() => {
-        router.push(`/video/${video.id}`);
-      }}
-      onFocus={() => {
-        setIsFocused(true);
-      }}
-      onBlur={() => {
-        setIsFocused(false);
-      }}
-      style={staticStyles.container}
-    >
-      <View
-        style={[
-          staticStyles.shadow,
-          styles.shadow,
-          isFocused && [staticStyles.shadowFocused, styles.shadowFocused],
-        ]}
+    <>
+      <Pressable
+        testID={`video-list-item-${video.id}`}
+        onPress={() => {
+          router.push(`/video/${video.id}`);
+        }}
+        onLongPress={() => {
+          setMenuOpen(true);
+        }}
+        onFocus={() => {
+          setIsFocused(true);
+        }}
+        onBlur={() => {
+          setIsFocused(false);
+        }}
+        style={staticStyles.container}
       >
-        <View style={[staticStyles.card, styles.card, isFocused && focusedCard]}>
-          <ListItemThumbnail video={video} progress={progress} />
-          <ListItemDetails video={video} />
-        </View>
-      </View>
-    </Pressable>
+        <ListItemFrame video={video} progress={progress} isFocused={isFocused} />
+      </Pressable>
+      {menuOpen && (
+        <VideoActionMenu
+          video={video}
+          visible
+          onClose={() => {
+            setMenuOpen(false);
+          }}
+        />
+      )}
+    </>
   );
 }

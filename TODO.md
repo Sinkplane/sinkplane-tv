@@ -22,7 +22,7 @@
 - [ ] Livestream chat rendered in page
 - [ ] nutflix (yeah I said it) type video detail page
 - [ ] Video comments viewed on nutflix page?
-- [ ] Video quoue and add to video queue buttons
+- [x] Video quoue and add to video queue buttons
 
 ## Dinosaurs eating bread
 
