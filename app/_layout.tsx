@@ -10,6 +10,7 @@ import {
   ThemeProvider as AppThemeProvider,
 } from '@sinkplane/shared';
 
+import { CompanionServer } from '@/components/companion/CompanionServer';
 import { SplashScreenController } from '@/components/SplashScreenController';
 
 const QUERY_RETRIES = 2;
@@ -58,14 +59,17 @@ function RootNavigator(): ReactElement {
   const signedIn = (token ?? '').length > 0;
 
   return (
-    <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Protected guard={signedIn}>
-        <Stack.Screen name="(tabs)" />
-      </Stack.Protected>
-      <Stack.Protected guard={!signedIn}>
-        <Stack.Screen name="sign-in" />
-      </Stack.Protected>
-      <Stack.Screen name="+not-found" />
-    </Stack>
+    <>
+      <CompanionServer signedIn={signedIn} />
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Protected guard={signedIn}>
+          <Stack.Screen name="(tabs)" />
+        </Stack.Protected>
+        <Stack.Protected guard={!signedIn}>
+          <Stack.Screen name="sign-in" />
+        </Stack.Protected>
+        <Stack.Screen name="+not-found" />
+      </Stack>
+    </>
   );
 }

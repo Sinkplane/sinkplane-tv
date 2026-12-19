@@ -12,6 +12,8 @@ const STEPS = [
   '4. Complete the login on the other device',
 ];
 
+const PHONE_HINT = 'Or open Sinkplane on your phone, on the same Wi-Fi network';
+
 const styles = StyleSheet.create({
   section: {
     flex: 1,
@@ -32,6 +34,11 @@ const styles = StyleSheet.create({
     color: '#fff',
     marginBottom: 18,
     fontWeight: '600',
+  },
+  phoneHint: {
+    fontSize: 20,
+    color: 'rgba(255, 255, 255, 0.8)',
+    marginTop: 6,
   },
   button: {
     width: '100%',
@@ -87,6 +94,7 @@ export function SignInInstructions({ signIn }: SignInInstructionsProps): ReactEl
             {step}
           </Text>
         ))}
+        <Text style={styles.phoneHint}>{PHONE_HINT}</Text>
       </View>
       {isFailedStatus(signIn.status) && (
         <Pressable
