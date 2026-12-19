@@ -1,4 +1,4 @@
-import { render, screen, userEvent } from '@testing-library/react-native';
+import { render, renderHook, screen, userEvent } from '@testing-library/react-native';
 
 import {
   fixtureSubscriptions,
@@ -6,9 +6,11 @@ import {
   gamingCreator,
   techCreator,
 } from '@/__tests__/e2e/helpers/fixture-world';
+import { makeVideo } from '@/__tests__/e2e/helpers/fixture-videos';
 import { sessionDouble, themeDouble } from '@/__tests__/unit/doubles/sinkplane-shared';
 import { ProfileAvatar } from '@/components/ProfileAvatar';
 import { ProfileMenu } from '@/components/profile-menu/ProfileMenu';
+import { addToPlayQueue, clearPlayQueue, usePlayQueue } from '@/hooks/play-queue';
 
 const mockReplace = jest.fn();
 
@@ -23,6 +25,7 @@ describe('ProfileMenu', () => {
   beforeEach(() => {
     jest.useFakeTimers();
     sessionDouble.current = {};
+    clearPlayQueue();
   });
 
   afterEach(() => {
@@ -75,10 +78,14 @@ describe('ProfileMenu', () => {
     expect(setCreator).not.toHaveBeenCalled();
   });
 
-  it('signs out and returns to sign-in', async () => {
+  it('signs out, clears the play queue, and returns to sign-in', async () => {
     const signOut = jest.fn();
     const onClose = jest.fn();
     sessionDouble.current = { signOut };
+    addToPlayQueue(
+      makeVideo({ id: 'queued-1', channelId: 'ch-tech-main', creator: techCreator, index: 0 }),
+    );
+    const { result: queue } = await renderHook(() => usePlayQueue());
     await render(<ProfileMenu onClose={onClose} />);
 
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
@@ -86,6 +93,7 @@ describe('ProfileMenu', () => {
 
     expect(onClose).toHaveBeenCalledTimes(1);
     expect(signOut).toHaveBeenCalledTimes(1);
+    expect(queue.current).toEqual([]);
     expect(mockReplace).toHaveBeenCalledWith('/sign-in');
   });
 });

@@ -15,8 +15,12 @@ const LIGHT_BORDER = 'rgba(0, 0, 0, 0.2)';
 
 interface ThemedButtonProps {
   readonly onPress: () => void;
+  readonly onLongPress?: (() => void) | undefined;
   readonly title: string;
   readonly style?: StyleProp<ViewStyle>;
+  readonly hasTVPreferredFocus?: boolean | undefined;
+  readonly testID?: string | undefined;
+  readonly numberOfLines?: number | undefined;
 }
 
 interface ButtonColors {
@@ -31,6 +35,29 @@ function buttonColors(palette: Palette, isDarkMode: boolean, isFocused: boolean)
   return {
     background: palette.tint,
     text: isDarkMode ? Colors.dark.background : FOCUSED_LIGHT_TEXT,
+  };
+}
+
+function useButtonState() {
+  const [isFocused, setIsFocused] = useState(false);
+  const [isPressed, setIsPressed] = useState(false);
+  return {
+    isFocused,
+    isPressed,
+    handlers: {
+      onFocus: (): void => {
+        setIsFocused(true);
+      },
+      onBlur: (): void => {
+        setIsFocused(false);
+      },
+      onPressIn: (): void => {
+        setIsPressed(true);
+      },
+      onPressOut: (): void => {
+        setIsPressed(false);
+      },
+    },
   };
 }
 
@@ -53,40 +80,38 @@ function useThemedButtonStyles(isDarkMode: boolean) {
   });
 }
 
-export function ThemedButton({ onPress, title, style }: ThemedButtonProps): ReactElement {
-  const [isFocused, setIsFocused] = useState(false);
-  const [isPressed, setIsPressed] = useState(false);
+export function ThemedButton({
+  onPress,
+  onLongPress,
+  title,
+  style,
+  hasTVPreferredFocus = false,
+  testID,
+  numberOfLines,
+}: ThemedButtonProps): ReactElement {
+  const { isFocused, isPressed, handlers } = useButtonState();
   const isDarkMode = useIsDarkMode();
   const palette = usePalette();
   const styles = useThemedButtonStyles(isDarkMode);
   const colors = buttonColors(palette, isDarkMode, isFocused);
+  const interactionStyle = {
+    backgroundColor: colors.background,
+    opacity: isPressed ? PRESSED_OPACITY : 1,
+    transform: [{ scale: isFocused ? FOCUSED_SCALE : 1 }],
+  };
 
   return (
     <Pressable
+      testID={testID}
+      hasTVPreferredFocus={hasTVPreferredFocus}
       onPress={onPress}
-      onFocus={() => {
-        setIsFocused(true);
-      }}
-      onBlur={() => {
-        setIsFocused(false);
-      }}
-      onPressIn={() => {
-        setIsPressed(true);
-      }}
-      onPressOut={() => {
-        setIsPressed(false);
-      }}
-      style={[
-        styles.button,
-        {
-          backgroundColor: colors.background,
-          opacity: isPressed ? PRESSED_OPACITY : 1,
-          transform: [{ scale: isFocused ? FOCUSED_SCALE : 1 }],
-        },
-        style,
-      ]}
+      onLongPress={onLongPress}
+      {...handlers}
+      style={[styles.button, interactionStyle, style]}
     >
-      <ThemedText style={[styles.text, { color: colors.text }]}>{title}</ThemedText>
+      <ThemedText numberOfLines={numberOfLines} style={[styles.text, { color: colors.text }]}>
+        {title}
+      </ThemedText>
     </Pressable>
   );
 }

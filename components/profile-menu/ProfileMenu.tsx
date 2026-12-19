@@ -13,6 +13,7 @@ import {
   useProfileMenuStyles,
 } from '@/components/profile-menu/profile-menu-styles';
 import { ICON_SIZE } from '@/constants/layout';
+import { clearPlayQueue } from '@/hooks/play-queue';
 import { useIsDarkMode } from '@/hooks/usePalette';
 import { useScale } from '@/hooks/useScale';
 
@@ -104,6 +105,7 @@ function LogoutItem({ onClose, styles }: MenuSectionProps): ReactElement {
     <MenuItem
       onPress={() => {
         onClose();
+        clearPlayQueue();
         signOut();
         router.replace('/sign-in');
       }}

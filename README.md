@@ -11,6 +11,7 @@ The core app is up and running on both platforms. What works today:
 - **Authentication** — via Floatplane's **OIDC device flow** (`auth.floatplane.com`, the same instance [Hydravion](https://github.com/Inertia-Network/Hydravion) uses): scan a QR code on the sign-in screen and approve the login on another device. Tokens are stored securely and refreshed automatically.
 - **Browsing** — home page with list & card views, sorting, and a channel switcher
 - **Video playback** — with progress tracking (resume where you left off, progress pushed back to the API), native tvOS scrubbing, custom playback speeds (remembered between videos), now-playing metadata, and closed captions
+- **Play queue** — long-press any video to add or remove it from the queue, press **Play Queue** above the list to watch queued videos in order, or long-press **Play Queue** to manage or clear items
 - **Livestreams** — live tab with the active stream
 - **Watch history** — history tab and suggested videos at the end of playback
 - **Dark mode**

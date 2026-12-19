@@ -7,6 +7,7 @@ import { presentOrUndefined } from '@/components/session-value';
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
 import { FeedError, FeedLoadingMore, FeedSpinner } from '@/components/videos/FeedStatus';
+import { PlayQueueButton } from '@/components/videos/PlayQueueButton';
 import { VideoGrid } from '@/components/videos/VideoGrid';
 import { SPACE } from '@/constants/layout';
 import { useScale } from '@/hooks/useScale';
@@ -95,6 +96,7 @@ export default function HistoryScreen(): ReactElement {
     >
       <ThemedView>
         <ThemedView style={styles.titleContainer}>
+          <PlayQueueButton />
           <ThemedText type="title">Watch History</ThemedText>
         </ThemedView>
         <FeedSpinner visible={query.isLoading} style={styles.centerContainer} />

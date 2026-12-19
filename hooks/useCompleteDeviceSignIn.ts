@@ -3,6 +3,7 @@ import { fetchProfile, useSession, type TokenResponse, type User } from '@sinkpl
 
 import { type SignInParams, toSignInParams } from '@/constants/device-sign-in';
 import { logError } from '@/constants/log';
+import { clearPlayQueue } from '@/hooks/play-queue';
 
 const LOGIN_RETRIES = 2;
 
@@ -24,6 +25,7 @@ async function completeSignIn(
   if (!isUser(user)) {
     throw new Error('No user data returned from profile');
   }
+  clearPlayQueue();
   signIn(toSignInParams(tokenResponse, user, Date.now()));
   return user.id;
 }

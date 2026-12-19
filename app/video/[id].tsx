@@ -7,6 +7,8 @@ import { alertLaunchError } from '@/components/videos/launch-error';
 import { PlaybackErrorAlert } from '@/components/videos/PlaybackErrorAlert';
 import { RelatedVideosGrid } from '@/components/videos/RelatedVideosGrid';
 import { VideoPlayer, type VideoPlayerController } from '@/components/videos/VideoPlayer';
+import { isQueueParam } from '@/constants/play-queue';
+import { useQueueAdvance } from '@/hooks/useQueueAdvance';
 import {
   type PlaybackSession,
   type ReadyPlayback,
@@ -28,15 +30,15 @@ const styles = StyleSheet.create({
   },
 });
 
-const useScreenPlayback = (): {
-  id: string;
+const useScreenPlayback = (
+  id: string,
+): {
   session: PlaybackSession;
   playback: VideoPlayback;
 } => {
-  const { id } = useLocalSearchParams<{ id: string }>();
   const { token, tokenExpiration } = useSession();
   const session = { token: token ?? undefined, tokenExpiration: tokenExpiration ?? undefined };
-  return { id, session, playback: useVideoPlayback(id, session) };
+  return { session, playback: useVideoPlayback(id, session) };
 };
 
 interface PlayerStageProps {
@@ -45,7 +47,7 @@ interface PlayerStageProps {
   readonly playback: ReadyPlayback;
   readonly controllerRef: RefObject<VideoPlayerController | null>;
   readonly onLoadingChange: (loading: boolean) => void;
-  readonly onEndedChange: (ended: boolean) => void;
+  readonly onEnd: () => void;
 }
 
 const PlayerStage = ({
@@ -54,7 +56,7 @@ const PlayerStage = ({
   playback,
   controllerRef,
   onLoadingChange,
-  onEndedChange,
+  onEnd,
 }: PlayerStageProps): ReactElement => (
   <VideoPlayer
     id={id}
@@ -68,52 +70,74 @@ const PlayerStage = ({
       onLoadingChange(isBuffering);
     }}
     handleError={alertLaunchError}
-    handleEnd={() => {
-      onEndedChange(true);
-    }}
+    handleEnd={onEnd}
     initialSeek={playback.initialSeek}
     captionTracks={playback.captionTracks}
     {...playback.preferences}
   />
 );
 
-export default function VideoDetailScreen(): ReactElement {
-  const { id, session, playback } = useScreenPlayback();
+interface VideoDetailContentProps {
+  readonly id: string;
+  readonly inQueue: boolean;
+}
+
+function useVideoDetailState(id: string, inQueue: boolean) {
   const controllerRef = useRef<VideoPlayerController>(null);
   const [videoLoading, setVideoLoading] = useState(true);
   const [hasEnded, setHasEnded] = useState(false);
+  const [queueActive, setQueueActive] = useState(inQueue);
+  const handleEnd = useQueueAdvance(id, queueActive, () => {
+    setQueueActive(false);
+    setHasEnded(true);
+  });
+  const handleReplay = (): void => {
+    setHasEnded(false);
+    setVideoLoading(false);
+    controllerRef.current?.replay();
+  };
+  return { controllerRef, videoLoading, setVideoLoading, hasEnded, handleEnd, handleReplay };
+}
 
+function VideoDetailContent({ id, inQueue }: VideoDetailContentProps): ReactElement {
+  const { session, playback } = useScreenPlayback(id);
+  const state = useVideoDetailState(id, inQueue);
+
+  return (
+    <View style={styles.container}>
+      {(playback.status !== 'ready' || state.videoLoading) && (
+        <ActivityIndicator testID="video-loading" style={styles.loader} size="large" />
+      )}
+      {playback.status === 'ready' && (
+        <PlayerStage
+          id={id}
+          session={session}
+          playback={playback}
+          controllerRef={state.controllerRef}
+          onLoadingChange={state.setVideoLoading}
+          onEnd={state.handleEnd}
+        />
+      )}
+      {state.hasEnded && (
+        <RelatedVideosGrid
+          videoId={id}
+          token={session.token}
+          tokenExpiration={session.tokenExpiration}
+          onReplay={state.handleReplay}
+        />
+      )}
+      {playback.status === 'failed' && <PlaybackErrorAlert />}
+    </View>
+  );
+}
+
+export default function VideoDetailScreen(): ReactElement {
+  const { id, queue } = useLocalSearchParams<{ id: string; queue?: string }>();
+  const inQueue = isQueueParam(queue);
   return (
     <>
       <Stack.Screen options={{ headerShown: false }} />
-      <View style={styles.container}>
-        {(playback.status !== 'ready' || videoLoading) && (
-          <ActivityIndicator testID="video-loading" style={styles.loader} size="large" />
-        )}
-        {playback.status === 'ready' && (
-          <PlayerStage
-            id={id}
-            session={session}
-            playback={playback}
-            controllerRef={controllerRef}
-            onLoadingChange={setVideoLoading}
-            onEndedChange={setHasEnded}
-          />
-        )}
-        {hasEnded && (
-          <RelatedVideosGrid
-            videoId={id}
-            token={session.token}
-            tokenExpiration={session.tokenExpiration}
-            onReplay={() => {
-              setHasEnded(false);
-              setVideoLoading(false);
-              controllerRef.current?.replay();
-            }}
-          />
-        )}
-        {playback.status === 'failed' && <PlaybackErrorAlert />}
-      </View>
+      <VideoDetailContent key={`${id}:${String(inQueue)}`} id={id} inQueue={inQueue} />
     </>
   );
 }
