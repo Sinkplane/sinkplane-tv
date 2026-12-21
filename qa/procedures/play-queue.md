@@ -13,5 +13,8 @@ Preconditions: a TV development build (`pnpm run prebuild:tv`, then `pnpm run io
 9. Let video #1 finish (or scrub to the end) → Expect: video #2 automatically begins playing without showing the Up Next overlay.
 10. Let video #2 finish → Expect: the Up Next related videos overlay appears, and returning to Home shows no Play Queue button and no queue badges.
 11. Queue one video on Home, open the History tab → Expect: `▶ Play Queue (1)` is shown next to "Watch History". Sign out from the profile menu and sign back in → Expect: the queue is empty.
+12. From the phone: with Sinkplane Mobile signed in on the same Wi-Fi and the TV app in the foreground, long-press a video on the phone and choose "Add to queue on <TV name>" → Expect: the phone's sheet closes; on the TV the Play Queue button counts it and its card shows the next `#N` badge. Nothing starts playing on the TV.
+13. While the TV plays a queued video, add another from the phone → Expect: it plays after the videos queued before it.
+14. From the phone, add a video the TV's account can't watch (signed in to another account), or one already queued → Expect: the first shows "<TV name> couldn't load this video." on the phone and the TV queue is unchanged; the second closes the sheet and the queue keeps one entry for it.
 
 Cleanup: clear any remaining queued videos or sign out so the next run starts clean.

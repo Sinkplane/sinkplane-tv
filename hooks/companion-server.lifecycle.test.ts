@@ -47,7 +47,7 @@ describe('connections', () => {
 
     expect(socket.encoding).toBe('utf8');
     expect(socket.replies()).toEqual([
-      { v: 1, type: 'status', name: 'Den TV', signedIn: false, signIn: null },
+      { v: 1, type: 'status', name: 'Den TV', signedIn: false, signIn: null, features: ['queue'] },
     ]);
     expect(socket.ended).toBe(true);
     expect(socket.destroyed).toBe(false);

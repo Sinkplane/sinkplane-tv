@@ -1,15 +1,15 @@
 import type { ReactElement } from 'react';
 import { StyleSheet } from 'react-native';
-import type { Video } from '@sinkplane/shared';
 
 import { ThemedButton } from '@/components/ThemedButton';
 import { ThemedModal } from '@/components/ThemedModal';
 import { SPACE } from '@/constants/layout';
+import type { QueuedVideo } from '@/constants/play-queue';
 import { clearPlayQueue, removeFromPlayQueue } from '@/hooks/play-queue';
 import { useScale } from '@/hooks/useScale';
 
 interface QueueManagerModalProps {
-  readonly queue: readonly Video[];
+  readonly queue: readonly QueuedVideo[];
   readonly visible: boolean;
   readonly onStartQueue: () => void;
   readonly onClose: () => void;
@@ -33,7 +33,7 @@ function useQueueManagerStyles() {
 }
 
 function buildManagerActions(
-  queue: readonly Video[],
+  queue: readonly QueuedVideo[],
   onStartQueue: () => void,
   onClose: () => void,
 ): readonly ManagerAction[] {

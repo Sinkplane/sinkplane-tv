@@ -1,15 +1,14 @@
 import { useRouter } from 'expo-router';
 import { useState, type ReactElement } from 'react';
-import type { Video } from '@sinkplane/shared';
 
 import { ThemedButton } from '@/components/ThemedButton';
 import { QueueManagerModal } from '@/components/videos/QueueManagerModal';
-import { QUEUE_PARAM } from '@/constants/play-queue';
+import { QUEUE_PARAM, type QueuedVideo } from '@/constants/play-queue';
 import { usePlayQueue } from '@/hooks/play-queue';
 
 interface ActivePlayQueueButtonProps {
-  readonly queue: readonly Video[];
-  readonly first: Video;
+  readonly queue: readonly QueuedVideo[];
+  readonly first: QueuedVideo;
 }
 
 function ActivePlayQueueButton({ queue, first }: ActivePlayQueueButtonProps): ReactElement {

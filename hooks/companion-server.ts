@@ -17,7 +17,7 @@ import {
   DEFAULT_TV_NAME,
 } from '@/constants/companion';
 import { logError } from '@/constants/log';
-import { answerCompanionConnection } from '@/hooks/companion-connection';
+import { answerCompanionConnection, type QueueHandler } from '@/hooks/companion-connection';
 import { loadCompanionIdentity } from '@/hooks/companion-identity';
 
 type PlayListener = (postId: string) => void;
@@ -33,6 +33,7 @@ let advertisedName = DEFAULT_TV_NAME;
 let signedIn = false;
 let signInCode: CompanionCode | null = null;
 const playListeners = new Set<PlayListener>();
+let queueHandler: QueueHandler | null = null;
 
 function currentState(): CompanionState {
   return { name: advertisedName, signedIn, code: signInCode };
@@ -42,6 +43,10 @@ function play(postId: string): void {
   for (const listener of playListeners) {
     listener(postId);
   }
+}
+
+function queue(postId: string, signal: AbortSignal): ReturnType<QueueHandler> {
+  return queueHandler === null ? Promise.resolve(null) : queueHandler(postId, signal);
 }
 
 export function reportCompanionSession(isSignedIn: boolean): Stop {
@@ -62,6 +67,15 @@ export function onCompanionPlay(listener: PlayListener): Stop {
   playListeners.add(listener);
   return () => {
     playListeners.delete(listener);
+  };
+}
+
+export function handleCompanionQueue(handler: QueueHandler): Stop {
+  queueHandler = handler;
+  return () => {
+    if (queueHandler === handler) {
+      queueHandler = null;
+    }
   };
 }
 
@@ -150,7 +164,7 @@ class CompanionRun {
     socket.on('close', () => {
       this.sockets.delete(socket);
     });
-    answerCompanionConnection(socket, { state: currentState, play });
+    answerCompanionConnection(socket, { state: currentState, play, queue });
   }
 
   private isStopped(): boolean {
