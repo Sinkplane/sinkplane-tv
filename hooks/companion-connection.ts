@@ -10,13 +10,20 @@ import {
 import {
   answerCompanionRequest,
   COMPANION_CONNECTION_TIMEOUT_MS,
+  COMPANION_QUEUE_TIMEOUT_MS,
+  QUEUE_UNAVAILABLE,
   type CompanionState,
 } from '@/constants/companion';
 import { logError } from '@/constants/log';
 
+export type QueueAdd = () => boolean;
+
+export type QueueHandler = (postId: string, signal: AbortSignal) => Promise<QueueAdd | null>;
+
 export interface CompanionHandlers {
   readonly state: () => CompanionState;
   readonly play: (postId: string) => void;
+  readonly queue: QueueHandler;
 }
 
 type Socket = TcpSocket.Socket;
@@ -36,6 +43,46 @@ function textOf(chunk: Buffer | string): string {
   return typeof chunk === 'string' ? chunk : chunk.toString('utf8');
 }
 
+const QUEUED: CompanionResponse = { type: 'ok' };
+
+function commitQueue(add: QueueAdd | null, handlers: CompanionHandlers): CompanionResponse {
+  return add !== null && handlers.state().signedIn && add() ? QUEUED : QUEUE_UNAVAILABLE;
+}
+
+function answerQueue(socket: Socket, handlers: CompanionHandlers, postId: string): void {
+  const controller = new AbortController();
+  const isOver = (): boolean => controller.signal.aborted || socket.destroyed;
+  const timer = setTimeout(() => {
+    finish(QUEUE_UNAVAILABLE);
+  }, COMPANION_QUEUE_TIMEOUT_MS);
+  function finish(response: CompanionResponse | null): void {
+    if (controller.signal.aborted) {
+      return;
+    }
+    clearTimeout(timer);
+    controller.abort();
+    if (response !== null && !socket.destroyed) {
+      reply(socket, response);
+    }
+  }
+  const hangUp = (): void => {
+    finish(null);
+  };
+  socket.on('end', hangUp);
+  socket.on('close', hangUp);
+  handlers.queue(postId, controller.signal).then(
+    (add) => {
+      if (!isOver()) {
+        finish(commitQueue(add, handlers));
+      }
+    },
+    (error: unknown) => {
+      logError('[Companion] Queue failed:', error);
+      finish(QUEUE_UNAVAILABLE);
+    },
+  );
+}
+
 export function answerCompanionConnection(socket: Socket, handlers: CompanionHandlers): void {
   let answered = false;
   const answer = (decoded: DecodedRequest): void => {
@@ -43,10 +90,14 @@ export function answerCompanionConnection(socket: Socket, handlers: CompanionHan
       return;
     }
     answered = true;
-    const { response, playPostId } = answerCompanionRequest(decoded, handlers.state(), Date.now());
-    reply(socket, response);
-    if (playPostId !== null) {
-      handlers.play(playPostId);
+    const outcome = answerCompanionRequest(decoded, handlers.state(), Date.now());
+    if ('queuePostId' in outcome) {
+      answerQueue(socket, handlers, outcome.queuePostId);
+      return;
+    }
+    reply(socket, outcome.response);
+    if (outcome.playPostId !== null) {
+      handlers.play(outcome.playPostId);
     }
   };
   const read = createLineReader((line) => {

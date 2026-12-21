@@ -67,7 +67,7 @@ describe('line length', () => {
     const socket = ask(h.network, padded(MAX_LINE));
 
     expect(socket.replies()).toEqual([
-      { v: 1, type: 'status', name: 'Den TV', signedIn: false, signIn: null },
+      { v: 1, type: 'status', name: 'Den TV', signedIn: false, signIn: null, features: ['queue'] },
     ]);
   });
 });

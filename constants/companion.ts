@@ -1,14 +1,16 @@
-import type {
-  CompanionResponse,
-  DecodedRequest,
-  OIDCStatus,
-  TvSignInCode,
+import {
+  COMPANION_FEATURES,
+  type CompanionResponse,
+  type DecodedRequest,
+  type OIDCStatus,
+  type TvSignInCode,
 } from '@sinkplane/shared';
 
 const MS_PER_SECOND = 1000;
 
 export const DEFAULT_TV_NAME = 'Sinkplane TV';
 export const COMPANION_CONNECTION_TIMEOUT_MS = 5000;
+export const COMPANION_QUEUE_TIMEOUT_MS = 3000;
 export const COMPANION_MAX_CONNECTIONS = 8;
 export const COMPANION_ID_KEY = 'sinkplane.companion.id';
 
@@ -23,10 +25,14 @@ export interface CompanionState {
   readonly code: CompanionCode | null;
 }
 
-export interface CompanionAnswer {
+interface CompanionAnswer {
   readonly response: CompanionResponse;
   readonly playPostId: string | null;
 }
+
+export type CompanionOutcome = CompanionAnswer | { readonly queuePostId: string };
+
+export const QUEUE_UNAVAILABLE: CompanionResponse = { type: 'error', code: 'unavailable' };
 
 export function liveSignInCode(
   status: OIDCStatus,
@@ -53,14 +59,20 @@ function statusOf(state: CompanionState, now: number): CompanionResponse {
     name: state.name,
     signedIn: state.signedIn,
     signIn: state.signedIn ? null : signInCodeAt(state.code, now),
+    features: COMPANION_FEATURES,
   };
 }
+
+const SIGNED_OUT: CompanionAnswer = {
+  response: { type: 'error', code: 'signed-out' },
+  playPostId: null,
+};
 
 export function answerCompanionRequest(
   decoded: DecodedRequest,
   state: CompanionState,
   now: number,
-): CompanionAnswer {
+): CompanionOutcome {
   if ('error' in decoded) {
     return { response: { type: 'error', code: decoded.error }, playPostId: null };
   }
@@ -68,9 +80,12 @@ export function answerCompanionRequest(
   if (request.type === 'status') {
     return { response: statusOf(state, now), playPostId: null };
   }
-  return state.signedIn
+  if (!state.signedIn) {
+    return SIGNED_OUT;
+  }
+  return request.type === 'play'
     ? { response: { type: 'ok' }, playPostId: request.postId }
-    : { response: { type: 'error', code: 'signed-out' }, playPostId: null };
+    : { queuePostId: request.postId };
 }
 
 export function tvName(deviceName: string | null): string {

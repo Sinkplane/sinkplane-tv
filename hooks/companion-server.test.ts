@@ -132,7 +132,7 @@ describe('status and play', () => {
       expiresAt: Date.now() + 60_500,
     });
     const status = (signedIn: boolean, signIn: unknown): unknown[] => [
-      { v: 1, type: 'status', name: 'Den TV (2)', signedIn, signIn },
+      { v: 1, type: 'status', name: 'Den TV (2)', signedIn, signIn, features: ['queue'] },
     ];
 
     expect(ask(h.network, STATUS_LINE).replies()).toEqual(

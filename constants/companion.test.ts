@@ -2,6 +2,7 @@ import {
   answerCompanionRequest,
   DEFAULT_TV_NAME,
   isVideoPath,
+  QUEUE_UNAVAILABLE,
   liveSignInCode,
   signInCodeAt,
   tvName,
@@ -62,6 +63,7 @@ describe('answerCompanionRequest', () => {
         name: 'Living Room',
         signedIn: false,
         signIn: { userCode: 'MKCB-YRWE', expiresInSeconds: 90 },
+        features: ['queue'],
       },
       playPostId: null,
     });
@@ -71,7 +73,13 @@ describe('answerCompanionRequest', () => {
     expect(
       answerCompanionRequest({ request: { type: 'status' } }, { ...signedIn, code: CODE }, NOW),
     ).toEqual({
-      response: { type: 'status', name: 'Living Room', signedIn: true, signIn: null },
+      response: {
+        type: 'status',
+        name: 'Living Room',
+        signedIn: true,
+        signIn: null,
+        features: ['queue'],
+      },
       playPostId: null,
     });
   });
@@ -88,11 +96,26 @@ describe('answerCompanionRequest', () => {
     });
   });
 
+  it('queues only when signed in, without answering yet', () => {
+    const request = { request: { type: 'queue', postId: 'abc' } } as const;
+    expect(answerCompanionRequest(request, signedIn, NOW)).toEqual({ queuePostId: 'abc' });
+    expect(answerCompanionRequest(request, signedOut, NOW)).toEqual({
+      response: { type: 'error', code: 'signed-out' },
+      playPostId: null,
+    });
+  });
+
   it('answers a decoding error with that error', () => {
     expect(answerCompanionRequest({ error: 'unsupported-version' }, signedIn, NOW)).toEqual({
       response: { type: 'error', code: 'unsupported-version' },
       playPostId: null,
     });
+  });
+});
+
+describe('QUEUE_UNAVAILABLE', () => {
+  it('is the unavailable error', () => {
+    expect(QUEUE_UNAVAILABLE).toEqual({ type: 'error', code: 'unavailable' });
   });
 });
 

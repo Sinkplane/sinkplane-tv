@@ -183,8 +183,8 @@ importers:
         specifier: 2.2.0
         version: 2.2.0(react-native-tvos@0.86.3-0(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/jest-preset@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(react@19.2.3)(supports-color@8.1.1))(@react-native/metro-config@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.2.18)(react-native-tvos@0.86.3-0)(react@19.2.3)(supports-color@8.1.1))
       '@sinkplane/shared':
-        specifier: ^0.2.0
-        version: 0.2.0(@tanstack/react-query@5.104.2(react@19.2.3))(expo-secure-store@57.0.4(expo@57.0.27))(react-native-tvos@0.86.3-0(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/jest-preset@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(react@19.2.3)(supports-color@8.1.1))(@react-native/metro-config@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.2.18)(react-native-tvos@0.86.3-0)(react@19.2.3)(supports-color@8.1.1))(react@19.2.3)
+        specifier: ^0.3.0
+        version: 0.3.0(@tanstack/react-query@5.104.2(react@19.2.3))(expo-secure-store@57.0.4(expo@57.0.27))(react-native-tvos@0.86.3-0(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/jest-preset@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(react@19.2.3)(supports-color@8.1.1))(@react-native/metro-config@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.2.18)(react-native-tvos@0.86.3-0)(react@19.2.3)(supports-color@8.1.1))(react@19.2.3)
       '@tanstack/react-query':
         specifier: ^5.104.2
         version: 5.104.2(react@19.2.3)
@@ -2345,8 +2345,8 @@ packages:
     resolution: {integrity: sha512-tlqY9xq5ukxTUZBmoOp+m61cqwQD5pHJtFY3Mn8CA8ps6yghLH/Hw8UPdqg4OLmFW3IFlcXnQNmo/dh8HzXYIQ==}
     engines: {node: '>=18'}
 
-  '@sinkplane/shared@0.2.0':
-    resolution: {integrity: sha512-V1MqgNwP9HSOYFGQYTIj430baIqjmTRcMJIqhh/kOve0aSv0uWphLtrwLH5a3xLPAcq5ZwfMRovOWHS6Ym4fUg==, tarball: https://npm.pkg.github.com/download/@sinkplane/shared/0.2.0/404fb7f1a65cec5050b7eec2631209a8ecbd6aa0}
+  '@sinkplane/shared@0.3.0':
+    resolution: {integrity: sha512-fj3KJACK3ePHoVWdf0NG/hIsdAsCT8RHWLQwgsYoi5BErFwrx5WgO6geqCvL5rGp2WdehNU1XCRk5vuas+785w==, tarball: https://npm.pkg.github.com/download/@sinkplane/shared/0.3.0/aab6c1a01816ea455df8267d4a33d9bf55575b15}
     peerDependencies:
       '@tanstack/react-query': ^5.104.2
       expo-secure-store: ~57.0.4
@@ -8746,7 +8746,7 @@ snapshots:
 
   '@sindresorhus/merge-streams@4.0.0': {}
 
-  '@sinkplane/shared@0.2.0(@tanstack/react-query@5.104.2(react@19.2.3))(expo-secure-store@57.0.4(expo@57.0.27))(react-native-tvos@0.86.3-0(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/jest-preset@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(react@19.2.3)(supports-color@8.1.1))(@react-native/metro-config@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.2.18)(react-native-tvos@0.86.3-0)(react@19.2.3)(supports-color@8.1.1))(react@19.2.3)':
+  '@sinkplane/shared@0.3.0(@tanstack/react-query@5.104.2(react@19.2.3))(expo-secure-store@57.0.4(expo@57.0.27))(react-native-tvos@0.86.3-0(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/jest-preset@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(react@19.2.3)(supports-color@8.1.1))(@react-native/metro-config@0.86.3(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.2.18)(react-native-tvos@0.86.3-0)(react@19.2.3)(supports-color@8.1.1))(react@19.2.3)':
     dependencies:
       '@tanstack/react-query': 5.104.2(react@19.2.3)
       expo-secure-store: 57.0.4(expo@57.0.27)

@@ -21,6 +21,7 @@ const signedOutStatus = (userCode: string, expiresInSeconds: number): unknown =>
   name: TV_NAME,
   signedIn: false,
   signIn: { userCode, expiresInSeconds },
+  features: ['queue'],
 });
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -96,6 +97,7 @@ describe('E2E: phone companion (Bonjour + TCP)', () => {
       name: TV_NAME,
       signedIn: true,
       signIn: null,
+      features: ['queue'],
     });
   });
 
@@ -113,6 +115,7 @@ describe('E2E: phone companion (Bonjour + TCP)', () => {
       name: TV_NAME,
       signedIn: false,
       signIn: null,
+      features: ['queue'],
     });
 
     await rt.advanceTime(2100);

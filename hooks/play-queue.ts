@@ -1,10 +1,14 @@
 import { useSyncExternalStore } from 'react';
-import type { Video } from '@sinkplane/shared';
 
-import { enqueueVideo, findQueuePosition, removeVideo } from '@/constants/play-queue';
+import {
+  enqueueVideo,
+  findQueuePosition,
+  removeVideo,
+  type QueuedVideo,
+} from '@/constants/play-queue';
 
 const listeners = new Set<() => void>();
-let queue: readonly Video[] = [];
+let queue: readonly QueuedVideo[] = [];
 
 function notify(): void {
   for (const listener of listeners) {
@@ -12,7 +16,7 @@ function notify(): void {
   }
 }
 
-function updateQueue(next: readonly Video[]): void {
+function updateQueue(next: readonly QueuedVideo[]): void {
   queue = next;
   notify();
 }
@@ -24,11 +28,11 @@ function subscribe(listener: () => void): () => void {
   };
 }
 
-function getSnapshot(): readonly Video[] {
+function getSnapshot(): readonly QueuedVideo[] {
   return queue;
 }
 
-export function addToPlayQueue(video: Video): void {
+export function addToPlayQueue(video: QueuedVideo): void {
   updateQueue(enqueueVideo(queue, video));
 }
 
@@ -43,12 +47,12 @@ export function clearPlayQueue(): void {
   updateQueue([]);
 }
 
-export function advancePlayQueue(finishedId: string): Video | undefined {
+export function advancePlayQueue(finishedId: string): QueuedVideo | undefined {
   removeFromPlayQueue(finishedId);
   return queue[0];
 }
 
-export function usePlayQueue(): readonly Video[] {
+export function usePlayQueue(): readonly QueuedVideo[] {
   return useSyncExternalStore(subscribe, getSnapshot);
 }
 
