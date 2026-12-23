@@ -12,7 +12,6 @@ import {
 interface CreatorMenuItemProps {
   readonly creator: Creator;
   readonly isActive: boolean;
-  readonly isFirst: boolean;
   readonly styles: ProfileMenuStyles;
   readonly onSelect: (creator: Creator) => void;
 }
@@ -20,7 +19,6 @@ interface CreatorMenuItemProps {
 export function CreatorMenuItem({
   creator,
   isActive,
-  isFirst,
   styles,
   onSelect,
 }: CreatorMenuItemProps): ReactElement {
@@ -28,7 +26,6 @@ export function CreatorMenuItem({
 
   return (
     <MenuItem
-      hasTVPreferredFocus={isFirst}
       onPress={() => {
         onSelect(creator);
       }}

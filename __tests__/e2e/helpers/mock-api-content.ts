@@ -158,9 +158,19 @@ export class ContentApiMock extends OidcApiMock {
   private handleContentCreator(params: URLSearchParams): MockFetchResponse {
     const limit = Number(params.get('limit') ?? DEFAULT_PAGE_LIMIT);
     const fetchAfter = Number(params.get('fetchAfter') ?? 0);
-    const all = this.videosByChannel.get(params.get('channel') ?? '') ?? [];
-    const ordered = params.get('sort') === 'ASC' ? [...all].reverse() : all;
+    const newestFirst = this.creatorPosts(params.get('id') ?? '', params.get('channel'));
+    const ordered = params.get('sort') === 'ASC' ? [...newestFirst].reverse() : newestFirst;
     return respond(200, ordered.slice(fetchAfter, fetchAfter + limit));
+  }
+
+  private creatorPosts(creatorId: string, channelId: string | null): Video[] {
+    if (channelId !== null) {
+      return this.videosByChannel.get(channelId) ?? [];
+    }
+    return [...this.videosByChannel.values()]
+      .flat()
+      .filter((video) => video.creator.id === creatorId)
+      .sort((a, b) => Date.parse(b.releaseDate ?? '') - Date.parse(a.releaseDate ?? ''));
   }
 
   private handleContentPost(params: URLSearchParams): MockFetchResponse {

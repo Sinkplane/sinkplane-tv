@@ -1,28 +1,29 @@
-import { useState, type ReactElement } from 'react';
+import { useState, type ReactElement, type ReactNode } from 'react';
 import { StyleSheet } from 'react-native';
 
 import { ChannelPicker } from '@/components/home/ChannelPicker';
 import { CreatorScrollView } from '@/components/home/CreatorScrollView';
 import { HomeToolbar } from '@/components/home/HomeToolbar';
 import { loadMoreNearBottom } from '@/components/infinite-scroll';
-import { presentOrUndefined } from '@/components/session-value';
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
-import { useVideoFeed } from '@/components/videos/useVideoFeed';
+import { useVideoFeed, type VideoFeed } from '@/components/videos/useVideoFeed';
 import { Videos, type VideoView } from '@/components/videos/Videos';
 import { SPACE } from '@/constants/layout';
+import { useShowsAllSubscriptions } from '@/hooks/feed-scope';
 import { useScale } from '@/hooks/useScale';
 import { AssDass, useSession } from '@sinkplane/shared';
 import { type Channel, type Creator } from '@sinkplane/shared/types/creator-list.interface';
+
+const ALL_SUBSCRIPTIONS_TITLE = 'All Subscriptions';
 
 interface CreatorHomeProps {
   readonly creator: Creator;
   readonly defaultChannel: Channel;
   readonly token: string;
-  readonly tokenExpiration: string | undefined;
 }
 
-function NotSubscribed(): ReactElement {
+function NotSubscribed({ creator }: { readonly creator: Creator | undefined }): ReactElement {
   const scale = useScale();
   const styles = StyleSheet.create({
     centerContainer: {
@@ -32,9 +33,11 @@ function NotSubscribed(): ReactElement {
     },
   });
   return (
-    <ThemedView style={styles.centerContainer}>
-      <ThemedText type="title">You are not subscribed to any creators</ThemedText>
-    </ThemedView>
+    <CreatorScrollView creator={creator}>
+      <ThemedView style={styles.centerContainer}>
+        <ThemedText type="title">You are not subscribed to any creators</ThemedText>
+      </ThemedView>
+    </CreatorScrollView>
   );
 }
 
@@ -79,23 +82,14 @@ function useChannelPicker(defaultChannel: Channel) {
   };
 }
 
-interface CreatorHomeScreenProps extends CreatorHomeProps {
-  readonly prefs: DisplayPrefs;
+interface FeedScreenProps {
+  readonly creator: Creator | undefined;
+  readonly feed: VideoFeed;
+  readonly view: VideoView;
+  readonly children: ReactNode;
 }
 
-function CreatorHome(props: CreatorHomeScreenProps): ReactElement {
-  const { creator, token, tokenExpiration, prefs } = props;
-  const controls = useChannelPicker(props.defaultChannel);
-  const { channel } = controls;
-  const { view, sort } = prefs;
-  const feed = useVideoFeed({
-    token,
-    tokenExpiration,
-    creatorId: creator.id,
-    channelId: channel.id,
-    sort,
-  });
-
+function FeedScreen({ creator, feed, view, children }: FeedScreenProps): ReactElement {
   return (
     <CreatorScrollView
       creator={creator}
@@ -104,58 +98,107 @@ function CreatorHome(props: CreatorHomeScreenProps): ReactElement {
       }}
     >
       <ThemedView>
-        <HomeToolbar
-          channelTitle={channel.title}
-          view={view}
-          sort={sort}
-          onOpenChannels={controls.openPicker}
-          onToggleView={prefs.toggleView}
-          onToggleSort={prefs.toggleSort}
-        />
+        {children}
         <Videos feed={feed} view={view} />
-        <ChannelPicker
-          visible={controls.isPickerVisible}
-          channels={creator.channels}
-          selectedId={channel.id}
-          onSelect={controls.selectChannel}
-          onClose={controls.closePicker}
-        />
       </ThemedView>
     </CreatorScrollView>
   );
 }
 
-function signedInHome(
-  creator: Creator | undefined,
-  token: string | undefined,
-  tokenExpiration: string | undefined,
-): CreatorHomeProps | undefined {
-  if (creator === undefined || token === undefined || token === '') {
-    return undefined;
-  }
-  const [defaultChannel] = creator.channels;
-  return defaultChannel === undefined
+interface CreatorHomeScreenProps extends CreatorHomeProps {
+  readonly prefs: DisplayPrefs;
+}
+
+function CreatorHome(props: CreatorHomeScreenProps): ReactElement {
+  const { creator, token, prefs } = props;
+  const controls = useChannelPicker(props.defaultChannel);
+  const { channel } = controls;
+  const feed = useVideoFeed({
+    token,
+    creatorIds: [creator.id],
+    channelId: channel.id,
+    sort: prefs.sort,
+  });
+
+  return (
+    <FeedScreen creator={creator} feed={feed} view={prefs.view}>
+      <HomeToolbar
+        title={`${channel.title} Videos`}
+        view={prefs.view}
+        sort={prefs.sort}
+        onOpenChannels={controls.openPicker}
+        onToggleView={prefs.toggleView}
+        onToggleSort={prefs.toggleSort}
+      />
+      <ChannelPicker
+        visible={controls.isPickerVisible}
+        channels={creator.channels}
+        selectedId={channel.id}
+        onSelect={controls.selectChannel}
+        onClose={controls.closePicker}
+      />
+    </FeedScreen>
+  );
+}
+
+interface AllSubscriptionsHomeProps {
+  readonly token: string;
+  readonly creatorIds: readonly string[];
+  readonly prefs: DisplayPrefs;
+}
+
+function AllSubscriptionsHome({
+  token,
+  creatorIds,
+  prefs,
+}: AllSubscriptionsHomeProps): ReactElement {
+  const feed = useVideoFeed({ token, creatorIds, channelId: undefined, sort: prefs.sort });
+  return (
+    <FeedScreen creator={undefined} feed={feed} view={prefs.view}>
+      <HomeToolbar
+        title={ALL_SUBSCRIPTIONS_TITLE}
+        view={prefs.view}
+        sort={prefs.sort}
+        onToggleView={prefs.toggleView}
+        onToggleSort={prefs.toggleSort}
+      />
+    </FeedScreen>
+  );
+}
+
+function usableToken(token: string | null | undefined): string | undefined {
+  return token === null || token === undefined || token === '' ? undefined : token;
+}
+
+function browsableCreatorIds(creators: readonly Creator[] | undefined): string[] {
+  return (creators ?? [])
+    .filter((creator) => creator.channels.length > 0)
+    .map((creator) => creator.id);
+}
+
+function creatorHome(creator: Creator | undefined, token: string): CreatorHomeProps | undefined {
+  const defaultChannel = creator?.channels[0];
+  return creator === undefined || defaultChannel === undefined
     ? undefined
-    : { creator, defaultChannel, token, tokenExpiration };
+    : { creator, defaultChannel, token };
 }
 
 export default function HomeScreen(): ReactElement {
-  const { creator, token, tokenExpiration } = useSession();
+  const { creator, creators, token } = useSession();
+  const showsAll = useShowsAllSubscriptions();
   const prefs = useDisplayPrefs();
-  const home = signedInHome(
-    creator,
-    presentOrUndefined(token),
-    presentOrUndefined(tokenExpiration),
-  );
+  const signedInToken = usableToken(token);
+  const creatorIds = browsableCreatorIds(creators);
 
+  if (signedInToken === undefined || creatorIds.length === 0) {
+    return <NotSubscribed creator={creator} />;
+  }
+  if (showsAll) {
+    return <AllSubscriptionsHome token={signedInToken} creatorIds={creatorIds} prefs={prefs} />;
+  }
+  const home = creatorHome(creator, signedInToken);
   if (home === undefined) {
-    return (
-      <CreatorScrollView creator={creator}>
-        <ThemedView>
-          <NotSubscribed />
-        </ThemedView>
-      </CreatorScrollView>
-    );
+    return <NotSubscribed creator={creator} />;
   }
   return <CreatorHome key={home.creator.id} {...home} prefs={prefs} />;
 }

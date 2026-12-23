@@ -1,4 +1,4 @@
-import { render, renderHook, screen, userEvent } from '@testing-library/react-native';
+import { act, render, renderHook, screen, userEvent } from '@testing-library/react-native';
 
 import {
   fixtureSubscriptions,
@@ -10,6 +10,11 @@ import { makeVideo } from '@/__tests__/e2e/helpers/fixture-videos';
 import { sessionDouble, themeDouble } from '@/__tests__/unit/doubles/sinkplane-shared';
 import { ProfileAvatar } from '@/components/ProfileAvatar';
 import { ProfileMenu } from '@/components/profile-menu/ProfileMenu';
+import {
+  showActiveCreator,
+  showAllSubscriptions,
+  useShowsAllSubscriptions,
+} from '@/hooks/feed-scope';
 import { addToPlayQueue, clearPlayQueue, usePlayQueue } from '@/hooks/play-queue';
 
 const mockReplace = jest.fn();
@@ -26,6 +31,7 @@ describe('ProfileMenu', () => {
     jest.useFakeTimers();
     sessionDouble.current = {};
     clearPlayQueue();
+    showAllSubscriptions();
   });
 
   afterEach(() => {
@@ -38,6 +44,7 @@ describe('ProfileMenu', () => {
     await render(<ProfileMenu onClose={onClose} />);
 
     expect(screen.queryByText('Tech Channel')).not.toBeOnTheScreen();
+    expect(screen.queryByText('All Subscriptions')).not.toBeOnTheScreen();
     await user.press(screen.getByText('Dark Mode'));
 
     expect(themeDouble.toggleColorScheme).toHaveBeenCalledTimes(1);
@@ -67,6 +74,25 @@ describe('ProfileMenu', () => {
     expect(onClose).toHaveBeenCalledTimes(2);
   });
 
+  it('narrows the home feed to a picked creator and widens it again from All Subscriptions', async () => {
+    const onClose = jest.fn();
+    sessionDouble.current = {
+      creators: [techCreator, gamingCreator],
+      creator: techCreator,
+      subscriptions: fixtureSubscriptions,
+    };
+    const { result: showsAll } = await renderHook(() => useShowsAllSubscriptions());
+    await render(<ProfileMenu onClose={onClose} />);
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+
+    await user.press(screen.getByText('Gaming Channel'));
+    expect(showsAll.current).toBe(false);
+
+    await user.press(screen.getByText('All Subscriptions'));
+    expect(showsAll.current).toBe(true);
+    expect(onClose).toHaveBeenCalledTimes(2);
+  });
+
   it('keeps the current creator while subscriptions are still loading', async () => {
     const setCreator = jest.fn();
     sessionDouble.current = { creators: [techCreator], setCreator };
@@ -86,14 +112,19 @@ describe('ProfileMenu', () => {
       makeVideo({ id: 'queued-1', channelId: 'ch-tech-main', creator: techCreator, index: 0 }),
     );
     const { result: queue } = await renderHook(() => usePlayQueue());
+    const { result: showsAll } = await renderHook(() => useShowsAllSubscriptions());
     await render(<ProfileMenu onClose={onClose} />);
 
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    await act(() => {
+      showActiveCreator();
+    });
     await user.press(screen.getByText('Logout'));
 
     expect(onClose).toHaveBeenCalledTimes(1);
     expect(signOut).toHaveBeenCalledTimes(1);
     expect(queue.current).toEqual([]);
+    expect(showsAll.current).toBe(true);
     expect(mockReplace).toHaveBeenCalledWith('/sign-in');
   });
 });
