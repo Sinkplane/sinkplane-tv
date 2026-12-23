@@ -61,7 +61,8 @@
       "splash": {
         "image": "./assets/images/splash.png"
       },
-      "bundleIdentifier": "com.sinkplane.sinkplanetv",
+      "bundleIdentifier": "com.kingdomworks.sinkplane",
+      "appleTeamId": "LN3RLDHS3T",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
         "NSLocalNetworkUsageDescription": "Sinkplane uses your local network so the Sinkplane app on your phone can find this TV, sign it in and play videos on it.",
@@ -80,6 +81,7 @@
     "newArchEnabled": true,
     "name": "Sinkplane TV",
     "slug": "sinkplane-tv",
+    "version": "1.0.1",
     "extra": {
       "router": {},
       "eas": {
