@@ -35,3 +35,6 @@ coverage/
 reports/
 .stryker-tmp/
 *.tsbuildinfo
+
+# Git guard approval window (local only; see .claude/hooks/git-guard.mjs)
+.claude/git-approval.json
