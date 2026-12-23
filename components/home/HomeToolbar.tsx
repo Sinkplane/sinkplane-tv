@@ -11,10 +11,10 @@ import { useScale } from '@/hooks/useScale';
 import { AssDass } from '@sinkplane/shared';
 
 interface HomeToolbarProps {
-  readonly channelTitle: string;
+  readonly title: string;
   readonly view: VideoView;
   readonly sort: AssDass;
-  readonly onOpenChannels: () => void;
+  readonly onOpenChannels?: (() => void) | undefined;
   readonly onToggleView: () => void;
   readonly onToggleSort: () => void;
 }
@@ -37,7 +37,7 @@ function useHomeToolbarStyles() {
 }
 
 export function HomeToolbar({
-  channelTitle,
+  title,
   view,
   sort,
   onOpenChannels,
@@ -48,14 +48,16 @@ export function HomeToolbar({
   return (
     <ThemedView style={styles.titleContainer}>
       <PlayQueueButton />
-      <ThemedButton onPress={onOpenChannels} title="Change Channel" />
+      {onOpenChannels !== undefined && (
+        <ThemedButton onPress={onOpenChannels} title="Change Channel" />
+      )}
       <ThemedButton onPress={onToggleView} title={view === 'card' ? 'List View' : 'Card View'} />
       <ThemedButton
         onPress={onToggleSort}
         title={sort === AssDass.ASC ? 'Oldest Videos' : 'Newest Videos'}
       />
       <ThemedText type="title" style={styles.title}>
-        {channelTitle} Videos
+        {title}
       </ThemedText>
     </ThemedView>
   );

@@ -1,35 +1,13 @@
 import { holdRequestsMatching } from './helpers/browse-fetch-gate';
+import {
+  bootCreatorHome,
+  bootHome,
+  channelVideo,
+  pickSubscription,
+  scrollTo,
+  videoId,
+} from './helpers/home-feed';
 import { loadRuntime, type Runtime } from './helpers/runtime';
-
-const channelVideo = (rt: Runtime, index: number, channelId = 'ch-tech-main') => {
-  const video = rt.api.videosByChannel.get(channelId)?.[index];
-  if (video === undefined) {
-    throw new Error(`No fixture video ${String(index)} in ${channelId}`);
-  }
-  return video;
-};
-
-const videoId = (rt: Runtime, index: number, channelId = 'ch-tech-main'): string =>
-  channelVideo(rt, index, channelId).id;
-
-async function bootHome(rt: Runtime = loadRuntime()): Promise<Runtime> {
-  rt.seedSession();
-  await rt.renderApp();
-  await rt.until(() => {
-    expect(rt.screen.getByText('Main Channel Video 01')).toBeTruthy();
-  });
-  return rt;
-}
-
-const scrollTo = async (rt: Runtime, offsetY: number): Promise<void> => {
-  await rt.fireEvent.scroll(rt.screen.getByTestId('parallax-scroll-view'), {
-    nativeEvent: {
-      contentOffset: { y: offsetY, x: 0 },
-      contentSize: { height: 6000, width: 1920 },
-      layoutMeasurement: { height: 1080, width: 1920 },
-    },
-  });
-};
 
 const pagedRequestCount = (rt: Runtime): number =>
   rt.api
@@ -47,9 +25,9 @@ async function pickChannel(rt: Runtime, title: string): Promise<void> {
   await rt.fireEvent.press(rt.screen.getByText(title));
 }
 
-describe('E2E: home video list', () => {
+describe("E2E: one subscription's video list", () => {
   it('renders the first page of 20 videos with metadata formatting', async () => {
-    const rt = await bootHome();
+    const rt = await bootCreatorHome();
 
     expect(rt.screen.getByTestId(`video-card-${videoId(rt, 0)}`)).toBeTruthy();
     expect(rt.screen.getByTestId(`video-card-${videoId(rt, 19)}`)).toBeTruthy();
@@ -60,7 +38,7 @@ describe('E2E: home video list', () => {
   });
 
   it('loads the next page when scrolling near the bottom', async () => {
-    const rt = await bootHome();
+    const rt = await bootCreatorHome();
     await scrollTo(rt, 5000);
 
     await rt.until(() => {
@@ -76,7 +54,7 @@ describe('E2E: home video list', () => {
   });
 
   it('shows a loading indicator while the next page is in flight', async () => {
-    const rt = await bootHome();
+    const rt = await bootCreatorHome();
     const releaseNextPage = holdRequestsMatching(rt, 'fetchAfter=20');
 
     await scrollTo(rt, 5000);
@@ -97,7 +75,7 @@ describe('E2E: home video list', () => {
     await bootHome(rt);
 
     expect(rt.screen.getByTestId('parallax-scroll-view')).toBeTruthy();
-    expect(rt.screen.getByText('Main Channel Videos')).toBeTruthy();
+    expect(rt.screen.getByText('All Subscriptions')).toBeTruthy();
   });
 
   it('does not request another page when the list is far from the bottom', async () => {
@@ -109,7 +87,7 @@ describe('E2E: home video list', () => {
   });
 
   it('stops paging once the last page has loaded', async () => {
-    const rt = await bootHome();
+    const rt = await bootCreatorHome();
     await scrollTo(rt, 5000);
     await rt.until(() => {
       expect(rt.screen.getByText('Main Channel Video 26')).toBeTruthy();
@@ -149,7 +127,7 @@ describe('E2E: home video list', () => {
   });
 
   it('toggles between card and list view', async () => {
-    const rt = await bootHome();
+    const rt = await bootCreatorHome();
     expect(rt.screen.getByTestId(`video-card-${videoId(rt, 0)}`)).toBeTruthy();
 
     await rt.fireEvent.press(rt.screen.getByText('List View'));
@@ -167,7 +145,7 @@ describe('E2E: home video list', () => {
   });
 
   it('opens a video from the list view', async () => {
-    const rt = await bootHome();
+    const rt = await bootCreatorHome();
     await rt.fireEvent.press(rt.screen.getByText('List View'));
     await rt.until(() => {
       expect(rt.screen.getByTestId(`video-list-item-${videoId(rt, 0)}`)).toBeTruthy();
@@ -183,7 +161,7 @@ describe('E2E: home video list', () => {
   });
 
   it('opens a video from a focused card', async () => {
-    const rt = await bootHome();
+    const rt = await bootCreatorHome();
     const card = rt.screen.getByTestId(`video-card-${videoId(rt, 1)}`);
 
     await rt.fireEvent(card, 'focus');
@@ -198,7 +176,7 @@ describe('E2E: home video list', () => {
   it('shows watch progress bars on in-progress videos', async () => {
     const rt = loadRuntime();
     rt.api.seedProgress(channelVideo(rt, 0), 600);
-    await bootHome(rt);
+    await bootCreatorHome(rt);
     await rt.until(() => {
       expect(rt.screen.getByTestId(`video-progress-${videoId(rt, 0)}`)).toBeTruthy();
     });
@@ -233,7 +211,7 @@ describe('E2E: home video list', () => {
       throw new Error('No fixture creator');
     }
     rt.api.registerChannelVideos(techCreator, 'ch-tech-side', 0);
-    await bootHome(rt);
+    await bootCreatorHome(rt);
 
     await pickChannel(rt, 'Side Channel');
 
@@ -248,7 +226,7 @@ describe('E2E: home video list', () => {
 
 describe('E2E: channel switching', () => {
   it('switches channels through the channel drawer', async () => {
-    const rt = await bootHome();
+    const rt = await bootCreatorHome();
 
     await pickChannel(rt, 'Side Channel');
 
@@ -263,7 +241,7 @@ describe('E2E: channel switching', () => {
   });
 
   it('closes the channel drawer without changing the channel', async () => {
-    const rt = await bootHome();
+    const rt = await bootCreatorHome();
     await rt.fireEvent.press(rt.screen.getByText('Change Channel'));
     await rt.until(() => {
       expect(rt.screen.getByText('Select Channel')).toBeTruthy();
@@ -282,12 +260,7 @@ describe('E2E: switching between creators', () => {
   it('switches the active subscription from the profile menu', async () => {
     const rt = await bootHome();
 
-    await rt.fireEvent.press(rt.screen.getByTestId('profile-avatar-button'));
-    await rt.until(() => {
-      expect(rt.screen.getByText('Switch Subscription')).toBeTruthy();
-    });
-
-    await rt.fireEvent.press(rt.screen.getByText('Gaming Channel'));
+    await pickSubscription(rt, 'Gaming Channel');
 
     await rt.until(() => {
       expect(rt.screen.getByTestId(`video-card-${videoId(rt, 0, 'ch-gaming-main')}`)).toBeTruthy();
@@ -299,7 +272,7 @@ describe('E2E: switching between creators', () => {
   });
 
   it('keeps the view and sort while the channel resets when switching creator', async () => {
-    const rt = await bootHome();
+    const rt = await bootCreatorHome();
 
     await pickChannel(rt, 'Side Channel');
     await rt.until(() => {
@@ -316,11 +289,7 @@ describe('E2E: switching between creators', () => {
       expect(rt.screen.getByText('Oldest Videos')).toBeTruthy();
     });
 
-    await rt.fireEvent.press(rt.screen.getByTestId('profile-avatar-button'));
-    await rt.until(() => {
-      expect(rt.screen.getByText('Switch Subscription')).toBeTruthy();
-    });
-    await rt.fireEvent.press(rt.screen.getByText('Gaming Channel'));
+    await pickSubscription(rt, 'Gaming Channel');
 
     await rt.until(() => {
       expect(
@@ -329,7 +298,7 @@ describe('E2E: switching between creators', () => {
     });
     expect(rt.screen.getByText('Oldest Videos')).toBeTruthy();
     expect(rt.screen.queryByTestId(`video-card-${videoId(rt, 25, 'ch-gaming-main')}`)).toBeNull();
-    expect(rt.screen.getByText('Main Channel Videos')).toBeTruthy();
+    expect(rt.screen.getByText('Gaming Main Videos')).toBeTruthy();
     expect(rt.screen.queryByText('Side Channel Videos')).toBeNull();
     expect(
       rt.api

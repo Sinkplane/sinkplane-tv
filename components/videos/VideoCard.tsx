@@ -45,6 +45,7 @@ const staticStyles = StyleSheet.create({
   },
   overlayText: { color: '#fff', fontWeight: '600' },
   content: { flex: 1 },
+  channel: { opacity: 0.7 },
 });
 
 function useVideoCardStyles(): ReturnType<typeof createScaledStyles> {
@@ -70,6 +71,7 @@ function createScaledStyles(scale: number) {
     overlayText: { fontSize: FONT_SIZE.caption * scale },
     content: { padding: SPACE.md * scale },
     title: { marginBottom: SPACE.xs * scale },
+    channel: { fontSize: FONT_SIZE.caption * scale },
   });
 }
 
@@ -130,6 +132,9 @@ function CardFrame({
         <ThemedView style={[staticStyles.content, styles.content]}>
           <ThemedText type="defaultSemiBold" numberOfLines={1} style={styles.title}>
             {video.title}
+          </ThemedText>
+          <ThemedText numberOfLines={1} style={[staticStyles.channel, styles.channel]}>
+            {video.channel.title}
           </ThemedText>
         </ThemedView>
       </ThemedView>

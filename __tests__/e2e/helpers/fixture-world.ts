@@ -33,7 +33,7 @@ const makeChannel = (id: string, title: string, order: number): Channel => ({
 
 export const techMainChannel = makeChannel('ch-tech-main', 'Main Channel', 0);
 export const techSideChannel = makeChannel('ch-tech-side', 'Side Channel', 1);
-export const gamingMainChannel = makeChannel('ch-gaming-main', 'Main Channel', 0);
+export const gamingMainChannel = makeChannel('ch-gaming-main', 'Gaming Main', 0);
 export const gamingSideChannel = makeChannel('ch-gaming-side', 'Bonus Channel', 1);
 
 export const techCreator: Creator = {

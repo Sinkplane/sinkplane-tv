@@ -85,8 +85,8 @@ describe('E2E: profile menu', () => {
       expect(rt.screen.queryByText('Switch Subscription')).toBeNull();
     });
 
-    await rt.fireEvent(rt.screen.getByText('Change Channel'), 'focus');
-    expect(rt.screen.getByText('Change Channel')).toBeTruthy();
+    await rt.fireEvent(rt.screen.getByText('List View'), 'focus');
+    expect(rt.screen.getByText('List View')).toBeTruthy();
 
     await openProfileMenu(rt);
     expect(rt.screen.getByText('Light Mode')).toBeTruthy();
@@ -158,13 +158,13 @@ describe('E2E: tab bar', () => {
 
   it('focuses, presses and blurs the toolbar buttons', async () => {
     await signedInHome(rt);
-    const button = rt.screen.getByText('Change Channel');
+    const button = rt.screen.getByText('List View');
 
     await rt.fireEvent(button, 'focus');
     await rt.fireEvent(button, 'pressIn');
     await rt.fireEvent(button, 'pressOut');
     await rt.fireEvent(button, 'blur');
 
-    expect(rt.screen.getByText('Change Channel')).toBeTruthy();
+    expect(rt.screen.getByText(/^(List|Card) View$/)).toBeTruthy();
   });
 });

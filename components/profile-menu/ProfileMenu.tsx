@@ -5,6 +5,7 @@ import { useRouter } from 'expo-router';
 import { useSession, useTheme, useThemeColor } from '@sinkplane/shared';
 import type { Creator } from '@sinkplane/shared/types/creator-list.interface';
 
+import { AllSubscriptionsMenuItem } from '@/components/profile-menu/AllSubscriptionsMenuItem';
 import { CreatorMenuItem } from '@/components/profile-menu/CreatorMenuItem';
 import { MenuItem } from '@/components/profile-menu/MenuItem';
 import {
@@ -13,6 +14,11 @@ import {
   useProfileMenuStyles,
 } from '@/components/profile-menu/profile-menu-styles';
 import { ICON_SIZE } from '@/constants/layout';
+import {
+  showActiveCreator,
+  showAllSubscriptions,
+  useShowsAllSubscriptions,
+} from '@/hooks/feed-scope';
 import { clearPlayQueue } from '@/hooks/play-queue';
 import { useIsDarkMode } from '@/hooks/usePalette';
 import { useScale } from '@/hooks/useScale';
@@ -25,32 +31,42 @@ interface MenuSectionProps extends ProfileMenuProps {
   readonly styles: ProfileMenuStyles;
 }
 
-function CreatorList({ onClose, styles }: MenuSectionProps): ReactElement {
-  const {
-    creators,
-    creator: currentCreator,
-    subscriptions,
-    setCreator,
-    setSubscription,
-  } = useSession();
-
-  const switchCreator = (creator: Creator): void => {
+function useSwitchCreator(onClose: () => void): (creator: Creator) => void {
+  const { subscriptions, setCreator, setSubscription } = useSession();
+  return (creator) => {
     const subscription = (subscriptions ?? []).find((sub) => sub.creator === creator.id);
     if (subscription !== undefined) {
       setSubscription(subscription);
       setCreator(creator);
+      showActiveCreator();
     }
     onClose();
   };
+}
 
+function CreatorList({ onClose, styles }: MenuSectionProps): ReactElement | null {
+  const { creators = [], creator: currentCreator } = useSession();
+  const showsAll = useShowsAllSubscriptions();
+  const switchCreator = useSwitchCreator(onClose);
+
+  if (creators.length === 0) {
+    return null;
+  }
   return (
     <>
-      {(creators ?? []).map((creator, index) => (
+      <AllSubscriptionsMenuItem
+        isActive={showsAll}
+        styles={styles}
+        onSelect={() => {
+          showAllSubscriptions();
+          onClose();
+        }}
+      />
+      {creators.map((creator) => (
         <CreatorMenuItem
           key={creator.id}
           creator={creator}
-          isActive={currentCreator?.id === creator.id}
-          isFirst={index === 0}
+          isActive={!showsAll && currentCreator?.id === creator.id}
           styles={styles}
           onSelect={switchCreator}
         />
@@ -106,6 +122,7 @@ function LogoutItem({ onClose, styles }: MenuSectionProps): ReactElement {
       onPress={() => {
         onClose();
         clearPlayQueue();
+        showAllSubscriptions();
         signOut();
         router.replace('/sign-in');
       }}

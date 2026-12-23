@@ -15,7 +15,7 @@ describe('E2E smoke', () => {
       expect(rt.screen.getByText('Main Channel Video 01')).toBeTruthy();
     });
 
-    expect(rt.screen.getByText('Main Channel Videos')).toBeTruthy();
-    expect(rt.screen.getByText('Change Channel')).toBeTruthy();
+    expect(rt.screen.getByText('All Subscriptions')).toBeTruthy();
+    expect(rt.screen.getByText('Newest Videos')).toBeTruthy();
   });
 });

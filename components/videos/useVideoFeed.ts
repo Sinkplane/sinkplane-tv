@@ -1,19 +1,14 @@
-import {
-  type AssDass,
-  useGetVideoProgress,
-  useGetVideosInfinite,
-  type Video,
-} from '@sinkplane/shared';
+import { type AssDass, useGetVideoProgress, type Video } from '@sinkplane/shared';
+import { useInfiniteQuery } from '@tanstack/react-query';
 
 import type { PagedQuery } from '@/components/infinite-scroll';
-
-const PAGE_SIZE = 20;
+import { feedVideos, firstOffsets, nextOffsets } from '@/constants/subscription-feed';
+import { fetchFeedRound } from '@/hooks/creator-posts';
 
 export interface VideoFeedSource {
   readonly token: string;
-  readonly tokenExpiration: string | undefined;
-  readonly creatorId: string;
-  readonly channelId: string;
+  readonly creatorIds: readonly string[];
+  readonly channelId: string | undefined;
   readonly sort: AssDass;
 }
 
@@ -27,15 +22,17 @@ export interface VideoFeed {
 }
 
 export function useVideoFeed(source: VideoFeedSource): VideoFeed {
-  const query = useGetVideosInfinite(source.token, source.tokenExpiration, {
-    id: source.creatorId,
-    channel: source.channelId,
-    limit: PAGE_SIZE,
-    sort: source.sort,
+  const { token, creatorIds, channelId, sort } = source;
+  const query = useInfiniteQuery({
+    queryKey: ['subscription-feed', token, creatorIds, channelId ?? '', sort],
+    queryFn: ({ pageParam, signal }) =>
+      fetchFeedRound({ token, sort, channelId }, pageParam, signal),
+    initialPageParam: firstOffsets(creatorIds),
+    getNextPageParam: nextOffsets,
   });
-  const videos = query.data?.pages.flat() ?? [];
+  const videos = feedVideos(query.data?.pages ?? [], sort);
   const { data: progress = [] } = useGetVideoProgress(
-    source.token,
+    token,
     videos.map((video) => video.id),
   );
   return {
