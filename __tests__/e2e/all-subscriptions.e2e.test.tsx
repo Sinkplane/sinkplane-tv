@@ -143,4 +143,25 @@ describe('E2E: All Subscriptions feed', () => {
       expect(rt.screen.getByText('You are not subscribed to any creators')).toBeTruthy();
     });
   });
+
+  it('renders posts without a thumbnail in both card and list views', async () => {
+    const rt = loadRuntime();
+    const first = rt.api.videosByChannel.get('ch-gaming-main')?.[0];
+    if (first !== undefined) {
+      Reflect.deleteProperty(first, 'thumbnail');
+    }
+    rt.seedSession();
+    await rt.renderApp();
+
+    await rt.until(() => {
+      expect(rt.screen.getByText('Gaming Main Video 01')).toBeTruthy();
+    });
+
+    await rt.fireEvent.press(rt.screen.getByText('List View'));
+    await rt.until(() => {
+      expect(
+        rt.screen.getByTestId(`video-list-item-${videoId(rt, 0, 'ch-gaming-main')}`),
+      ).toBeTruthy();
+    });
+  });
 });

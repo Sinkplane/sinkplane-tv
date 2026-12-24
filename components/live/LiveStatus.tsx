@@ -5,6 +5,7 @@ import bg from '@/assets/images/bg.jpg';
 import { ParallaxScrollView } from '@/components/ParallaxScrollView';
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
+import { imagePath } from '@/constants/image-path';
 import type { LiveCreator, LiveStatusState } from '@/hooks/useLiveStream';
 
 import { useLiveStyles } from './live-styles';
@@ -80,13 +81,14 @@ function CreatorLiveStatus({ creator, status, onRefresh }: CreatorLiveStatusProp
 
 export function LiveStatus({ creator, status, onRefresh }: LiveStatusProps): ReactElement {
   const styles = useLiveStyles();
+  const coverUri = imagePath(creator?.cover);
   return (
     <ParallaxScrollView
       headerBackgroundColor={HEADER_BACKGROUND}
       headerImage={
         <Image
           style={styles.headerImage}
-          source={creator === undefined ? bg : { uri: creator.cover.path }}
+          source={coverUri === undefined ? bg : { uri: coverUri }}
           resizeMode="cover"
         />
       }

@@ -53,7 +53,12 @@ export interface MockVideoState {
 
 export const mockVideoState: MockVideoState = { props: null, seeks: [], mountCount: 0 };
 
-export const mockSecureStore = { items: new Map<string, string>() };
+export const mockSecureStore = {
+  items: new Map<string, string>(),
+  keyDelaysMs: new Map<string, number>(),
+};
+
+export const mockSplashState = { hideCount: 0 };
 
 export const mockAsyncStorage = { items: new Map<string, string>() };
 
@@ -63,6 +68,8 @@ export const mockCookieState = {
 
 export function resetNativeMockState(): void {
   mockSecureStore.items.clear();
+  mockSecureStore.keyDelaysMs.clear();
+  mockSplashState.hideCount = 0;
   mockAsyncStorage.items.clear();
   mockVideoState.props = null;
   mockVideoState.seeks = [];

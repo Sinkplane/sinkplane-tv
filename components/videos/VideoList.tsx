@@ -9,6 +9,7 @@ import { QueueBadge } from '@/components/videos/QueueBadge';
 import { VideoActionMenu } from '@/components/videos/VideoActionMenu';
 import { formatDuration, formatLikes, stripHtml } from '@/components/videos/video-format';
 import { WatchProgressBar } from '@/components/videos/WatchProgressBar';
+import { imagePath } from '@/constants/image-path';
 import { BORDER_WIDTH, RADIUS, SPACE } from '@/constants/layout';
 import { useScale } from '@/hooks/useScale';
 import { type Video, useThemeColor } from '@sinkplane/shared';
@@ -32,6 +33,7 @@ const staticStyles = StyleSheet.create({
   separator: { flexShrink: 0, paddingHorizontal: 4 },
   description: { fontSize: 16, flexShrink: 1, lineHeight: 25 },
   thumbnail: { height: '100%', aspectRatio: THUMBNAIL_ASPECT_RATIO, flexShrink: 0 },
+  thumbnailPlaceholder: { backgroundColor: '#1a1a1a' },
   thumbnailContainer: { position: 'relative', height: '100%', aspectRatio: THUMBNAIL_ASPECT_RATIO },
   textColumn: {
     marginLeft: 15,
@@ -129,13 +131,14 @@ function ListItemDetails({ video }: { readonly video: Video }): ReactElement {
 }
 
 function ListItemThumbnail({ video, progress }: VideoListItemProps): ReactElement {
+  const thumbnailUri = imagePath(video.thumbnail);
   return (
     <View style={staticStyles.thumbnailContainer}>
-      <Image
-        source={{ uri: video.thumbnail.path }}
-        style={staticStyles.thumbnail}
-        resizeMode="cover"
-      />
+      {thumbnailUri === undefined ? (
+        <View style={[staticStyles.thumbnail, staticStyles.thumbnailPlaceholder]} />
+      ) : (
+        <Image source={{ uri: thumbnailUri }} style={staticStyles.thumbnail} resizeMode="cover" />
+      )}
       <WatchProgressBar progress={progress} duration={video.metadata.videoDuration} />
       <QueueBadge videoId={video.id} />
     </View>

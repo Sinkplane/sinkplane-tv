@@ -1,5 +1,7 @@
 import type { ContentProgress, VideoDelivery, VideoDeliveryResource } from '@sinkplane/shared';
 
+import { type ApiImage, imagePath } from '@/constants/image-path';
+
 const USER_AGENT_HEADER = 'User-Agent';
 const AUTHORIZATION_HEADER = 'Authorization';
 const COOKIE_HEADER = 'Cookie';
@@ -67,7 +69,7 @@ export interface MetadataSource {
   readonly title: string;
   readonly text: string;
   readonly channel: { readonly title: string };
-  readonly thumbnail: { readonly path: string };
+  readonly thumbnail?: ApiImage | null;
 }
 
 export const streamMetadata = (post: MetadataSource): StreamMetadata =>
@@ -75,7 +77,7 @@ export const streamMetadata = (post: MetadataSource): StreamMetadata =>
     title: post.title,
     subtitle: post.channel.title,
     description: stripHtml(post.text),
-    imageUri: post.thumbnail.path,
+    imageUri: imagePath(post.thumbnail),
   });
 
 export const resumePoint = (

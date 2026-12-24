@@ -101,6 +101,21 @@ describe('streamMetadata', () => {
       imageUri: 'https://img.test/t.jpg',
     });
   });
+
+  it('omits imageUri when the post has no thumbnail', () => {
+    expect(
+      streamMetadata({
+        title: 'Text Post',
+        text: 'Hello',
+        channel: { title: 'Channel' },
+        thumbnail: null,
+      }),
+    ).toEqual({
+      title: 'Text Post',
+      subtitle: 'Channel',
+      description: 'Hello',
+    });
+  });
 });
 
 describe('resumePoint', () => {

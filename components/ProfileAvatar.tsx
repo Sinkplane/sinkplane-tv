@@ -9,6 +9,7 @@ import {
   useProfileMenuStyles,
 } from '@/components/profile-menu/profile-menu-styles';
 import { BORDER_WIDTH, ICON_SIZE, RADIUS, SPACE } from '@/constants/layout';
+import { imagePath } from '@/constants/image-path';
 import { useScale } from '@/hooks/useScale';
 
 const AVATAR_TOP = 40;
@@ -40,11 +41,12 @@ function useProfileAvatarStyles() {
 function AvatarImage(): ReactElement {
   const { user } = useSession();
   const scale = useScale();
+  const avatarUri = imagePath(user?.profileImage);
 
-  if (user === undefined) {
+  if (avatarUri === undefined) {
     return <Ionicons size={ICON_SIZE.xl * scale} name="person-outline" />;
   }
-  return <Image source={{ uri: user.profileImage.path }} style={staticStyles.avatar} />;
+  return <Image source={{ uri: avatarUri }} style={staticStyles.avatar} />;
 }
 
 export function ProfileAvatar(): ReactElement {

@@ -8,6 +8,7 @@ import {
   type ProfileMenuStyles,
   staticMenuStyles,
 } from '@/components/profile-menu/profile-menu-styles';
+import { imagePath } from '@/constants/image-path';
 
 interface CreatorMenuItemProps {
   readonly creator: Creator;
@@ -23,6 +24,7 @@ export function CreatorMenuItem({
   onSelect,
 }: CreatorMenuItemProps): ReactElement {
   const backgroundColor = useThemeColor({}, 'background');
+  const iconUri = imagePath(creator.icon);
 
   return (
     <MenuItem
@@ -33,7 +35,7 @@ export function CreatorMenuItem({
     >
       {(focused) => (
         <View style={[staticMenuStyles.creatorItem, styles.creatorItem]}>
-          <Image source={{ uri: creator.icon.path }} style={styles.creatorIcon} />
+          {iconUri !== undefined && <Image source={{ uri: iconUri }} style={styles.creatorIcon} />}
           <Text
             style={[
               staticMenuStyles.menuItemTextNormal,

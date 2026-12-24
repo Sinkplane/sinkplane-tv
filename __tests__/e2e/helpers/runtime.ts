@@ -7,6 +7,7 @@ const MOCK_TCP_SERVER_KEY = 'MockTcpServer';
 export type Runtime = typeof TestUtils & {
   api: typeof ApiModule.api;
   secureStore: typeof NativeMocks.mockSecureStore;
+  splash: typeof NativeMocks.mockSplashState;
   asyncStorage: typeof NativeMocks.mockAsyncStorage;
   tcp: typeof NativeMocks.mockTcpState;
   cookies: typeof NativeMocks.mockCookieState;
@@ -47,6 +48,7 @@ export function loadRuntime(): Runtime {
     ...utils,
     api: apiModule.api,
     secureStore: nativeMocks.mockSecureStore,
+    splash: nativeMocks.mockSplashState,
     asyncStorage: nativeMocks.mockAsyncStorage,
     tcp: nativeMocks.mockTcpState,
     cookies: nativeMocks.mockCookieState,

@@ -2,6 +2,7 @@ import { loadRuntime, type Runtime } from './helpers/runtime';
 
 const EVERY_ATTEMPT = Number.POSITIVE_INFINITY;
 const PROFILE_ATTEMPTS = 3;
+const STAGGERED_READ_MS = 50;
 
 describe('E2E: login (OIDC device flow)', () => {
   let rt: Runtime;
@@ -175,6 +176,20 @@ describe('E2E: session persistence and sign-out', () => {
       expect(rt.screen.getByText('Main Channel Video 01')).toBeTruthy();
     });
     expect(rt.screen.queryByText('Sign In to Floatplane')).toBeNull();
+  });
+
+  it('hides the splash screen and loads videos when fptoken resolves before other keys', async () => {
+    rt.seedSession();
+    rt.secureStore.keyDelaysMs.set('fpuser', STAGGERED_READ_MS);
+    rt.secureStore.keyDelaysMs.set('fptokenExpiration', STAGGERED_READ_MS);
+    rt.secureStore.keyDelaysMs.set('fprefreshToken', STAGGERED_READ_MS);
+
+    await rt.renderApp();
+    await rt.advanceTime(100);
+    await rt.until(() => {
+      expect(rt.screen.getByText('Main Channel Video 01')).toBeTruthy();
+    });
+    expect(rt.splash.hideCount).toBeGreaterThan(0);
   });
 
   it('signs the user out from the profile menu and wipes the session', async () => {

@@ -6,6 +6,7 @@ import {
   mockAsyncStorage,
   mockCookieState,
   mockSecureStore,
+  mockSplashState,
   mockVideoState,
   type MockVideoProps,
 } from './native-mock-state';
@@ -75,15 +76,26 @@ function mockInMemoryAsyncStorage(): object {
   });
 }
 
+function readMockSecureItem(key: string): Promise<string | null> {
+  const value = mockSecureStore.items.get(key) ?? null;
+  const delayMs = mockSecureStore.keyDelaysMs.get(key) ?? 0;
+  if (delayMs <= 0) {
+    return Promise.resolve(value);
+  }
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      resolve(value);
+    }, delayMs);
+  });
+}
+
 function mockInMemorySecureStore(): object {
   return {
     setItemAsync: jest.fn((key: string, value: string): Promise<void> => {
       mockSecureStore.items.set(key, value);
       return Promise.resolve();
     }),
-    getItemAsync: jest.fn((key: string): Promise<string | null> =>
-      Promise.resolve(mockSecureStore.items.get(key) ?? null),
-    ),
+    getItemAsync: jest.fn(readMockSecureItem),
     deleteItemAsync: jest.fn((key: string): Promise<void> => {
       mockSecureStore.items.delete(key);
       return Promise.resolve();
@@ -186,7 +198,9 @@ jest.mock('expo-network', () => ({
 jest.mock('expo-splash-screen', () => ({
   preventAutoHideAsync: jest.fn(() => Promise.resolve()),
   hideAsync: jest.fn(() => Promise.resolve()),
-  hide: jest.fn(),
+  hide: jest.fn(() => {
+    mockSplashState.hideCount += 1;
+  }),
   setOptions: jest.fn(() => Promise.resolve()),
 }));
 jest.mock('react-native-qrcode-svg', () => mockQrCodeAsText());
