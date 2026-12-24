@@ -9,6 +9,7 @@ import { QueueBadge } from '@/components/videos/QueueBadge';
 import { VideoActionMenu } from '@/components/videos/VideoActionMenu';
 import { formatDuration, formatLikes } from '@/components/videos/video-format';
 import { WatchProgressBar } from '@/components/videos/WatchProgressBar';
+import { imagePath } from '@/constants/image-path';
 import {
   BORDER_WIDTH,
   FONT_SIZE,
@@ -37,6 +38,7 @@ const staticStyles = StyleSheet.create({
   cardFocused: { borderColor: '#007AFF' },
   thumbnailContainer: { position: 'relative', width: '100%' },
   thumbnail: { width: '100%', aspectRatio: THUMBNAIL_SIZE.width / THUMBNAIL_SIZE.height },
+  thumbnailPlaceholder: { backgroundColor: '#1a1a1a' },
   overlayContainer: { position: 'absolute', flexDirection: 'column' },
   overlayItem: {
     flexDirection: 'row',
@@ -95,13 +97,14 @@ function CardOverlay({ video }: { readonly video: Video }): ReactElement {
 }
 
 function CardThumbnail({ video, progress }: VideoCardProps): ReactElement {
+  const thumbnailUri = imagePath(video.thumbnail);
   return (
     <View style={staticStyles.thumbnailContainer}>
-      <Image
-        source={{ uri: video.thumbnail.path }}
-        style={staticStyles.thumbnail}
-        resizeMode="cover"
-      />
+      {thumbnailUri === undefined ? (
+        <View style={[staticStyles.thumbnail, staticStyles.thumbnailPlaceholder]} />
+      ) : (
+        <Image source={{ uri: thumbnailUri }} style={staticStyles.thumbnail} resizeMode="cover" />
+      )}
       <WatchProgressBar
         progress={progress}
         duration={video.metadata.videoDuration}

@@ -1,4 +1,4 @@
-import { SplashScreen } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
 import { useSession } from '@sinkplane/shared';
 
 void SplashScreen.preventAutoHideAsync();

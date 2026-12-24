@@ -4,6 +4,7 @@ import { Image, StyleSheet } from 'react-native';
 import bg from '@/assets/images/bg.jpg';
 import type { ScrollEvent } from '@/components/infinite-scroll';
 import { ParallaxScrollView } from '@/components/ParallaxScrollView';
+import { imagePath } from '@/constants/image-path';
 import { useScale } from '@/hooks/useScale';
 import { type Creator } from '@sinkplane/shared/types/creator-list.interface';
 
@@ -34,13 +35,14 @@ export function CreatorScrollView({
   children,
 }: CreatorScrollViewProps): ReactElement {
   const styles = useHeaderImageStyles();
+  const coverUri = imagePath(creator?.cover);
   return (
     <ParallaxScrollView
       headerBackgroundColor={HEADER_BACKGROUND}
       headerImage={
         <Image
           style={styles.headerImage}
-          source={creator === undefined ? bg : { uri: creator.cover.path }}
+          source={coverUri === undefined ? bg : { uri: coverUri }}
           resizeMode="cover"
         />
       }
